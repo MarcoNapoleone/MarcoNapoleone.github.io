@@ -1,0 +1,4 @@
+photos/_incoming/*
+!photos/_incoming/.gitkeep
+.DS_Store
+__pycache__/

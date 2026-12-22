@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Photographs &middot; Marco Napoleone</title>
+  <meta name="description" content="Photographs by Marco Napoleone, with acquisition metadata.">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html">Marco Napoleone</a>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="photos.html" aria-current="page">Photographs</a>
+        <button id="theme-toggle" type="button" aria-label="Toggle theme">Theme</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>Photographs</h1>
+    <p class="byline">Each figure carries its acquisition metadata, read from <a href="photos.json"><code>photos.json</code></a>.</p>
+
+    <div class="controls" id="controls" hidden>
+      <label>Tag <select id="f-tag"><option value="">all</option></select></label>
+      <label>Camera <select id="f-camera"><option value="">all</option></select></label>
+      <label>Film <select id="f-film"><option value="">all</option></select></label>
+      <label>Sort <select id="f-sort">
+        <option value="date-desc">date &darr;</option>
+        <option value="date-asc">date &uarr;</option>
+      </select></label>
+      <span class="count" id="count"></span>
+    </div>
+
+    <div class="grid" id="grid" aria-live="polite"></div>
+    <div class="empty" id="empty" hidden>No photographs yet. Add some and run <code>scripts/build_photos.py</code>.</div>
+  </main>
+
+  <div id="lb" role="dialog" aria-modal="true" aria-label="Photograph viewer">
+    <div class="stage">
+      <button class="btn close" aria-label="Close">&times;</button>
+      <button class="btn info" aria-label="Show or hide info" aria-expanded="true" title="Info (i)">i</button>
+      <button class="btn prev" aria-label="Previous">&lsaquo;</button>
+      <img id="lb-img" alt="">
+      <button class="btn next" aria-label="Next">&rsaquo;</button>
+    </div>
+    <aside>
+      <div class="fig-no" id="lb-no"></div>
+      <h3 id="lb-title"></h3>
+      <p id="lb-caption"></p>
+      <table id="lb-meta"></table>
+    </aside>
+  </div>
+
+  <footer><div class="wrap">&copy; Marco Napoleone. All rights reserved on the photographs.</div></footer>
+  <script src="assets/theme.js"></script>
+  <script src="assets/gallery.js"></script>
+</body>
+</html>
