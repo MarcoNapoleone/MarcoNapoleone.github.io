@@ -59,6 +59,7 @@ button[aria-pressed=true]{background:#ecebe6;color:#0b0b0d}
     <li><a href="thesis/"><b>Thesis proposals</b><span>→</span></a></li>
     <li><a href="https://github.com/MarcoNapoleone"><b>GitHub</b><span>@MarcoNapoleone</span></a></li>
     <li><a href="https://orcid.org/0009-0008-8312-0257"><b>ORCID</b><span>0009-0008-8312-0257</span></a></li>
+    <li><a href="#" data-cookie-settings><b>Cookies</b></a></li>
   </ul>
 </main>
 
@@ -88,6 +89,7 @@ button[aria-pressed=true]{background:#ecebe6;color:#0b0b0d}
 <script>
 "use strict";
 const $=s=>document.querySelector(s);
+const track=(n,p)=>{try{window.track&&window.track(n,p)}catch(e){}};   // analytics events, if analytics is on
 const COL=["#6fdc2c","#e8246f","#a21fe0","#2a8cff","#ff5a1f","#ffe14a"];
 const CELL=20,LOW=10;                       // css px per cell; sprite px per cell
 const DEF={K:6,eatT:1,spread:3,lonely:2,crowd:3,moore:true};
@@ -152,7 +154,9 @@ function seed(){
   }
   restart();if(!first)fade();
 }
-function restart(){epoch=0;seen.clear();found=null;dirty=true;say()}
+let told=false;
+function restart(){epoch=0;seen.clear();found=null;told=false;dirty=true;say()}
+function tell(how){if(found&&!told){told=true;track("world_ended",{how,kind:found.kind,epoch:found.at,period:found.p||0,species:R.K})}}
 function resize(){
   const w=innerWidth,h=innerHeight,p=Math.min(2,devicePixelRatio||1);
   cv.width=w*p;cv.height=h*p;ctx.imageSmoothingEnabled=false;
@@ -248,7 +252,7 @@ function show(now){
 let acc=0,last=0;
 function frame(now){
   const dt=Math.min(.1,(now-last)/1000);last=now;
-  if(running&&!done()){acc+=dt*speed;if(acc>=1){acc=0;step();fade();say()}}
+  if(running&&!done()){acc+=dt*speed;if(acc>=1){acc=0;step();fade();say();tell("watched")}}
   if(dirty)dirty=show(now);
   requestAnimationFrame(frame);
 }
@@ -269,23 +273,24 @@ function ui(){
 for(const k of["K","eatT","spread","lonely","crowd"])$("#"+k).oninput=e=>{
   R[k]=+e.target.value;
   if(k==="K"){cyclic();brush=Math.min(brush,R.K);seed()}else restart();ui()};
+for(const k of["K","eatT","spread","lonely","crowd","speed"])$("#"+k).onchange=e=>track("world_rule",{rule:k,value:+e.target.value});
 $("#speed").oninput=e=>{speed=+e.target.value;ui()};
-$("#nb").onclick=()=>{R.moore=!R.moore;restart();ui()};
-$("#mx").onclick=e=>{const d=e.target.dataset;if(d.i===undefined)return;R.eats[d.i][d.j]=!R.eats[d.i][d.j];restart();ui()};
+$("#nb").onclick=()=>{R.moore=!R.moore;restart();ui();track("world_rule",{rule:"neighbourhood",value:R.moore?8:4})};
+$("#mx").onclick=e=>{const d=e.target.dataset;if(d.i===undefined)return;R.eats[d.i][d.j]=!R.eats[d.i][d.j];restart();ui();track("world_rule",{rule:"who_eats_whom"})};
 $("#brush").onclick=e=>{const b=e.target.closest("button");if(b){brush=+b.dataset.b;ui()}};
 $("#play").onclick=()=>{running=!running;say()};
 $("#step").onclick=()=>{running=false;if(!done()){step();fade()}say()};
-$("#seed").onclick=seed;
+$("#seed").onclick=()=>{seed();track("world_new")};
 $("#cyc").onclick=()=>{Object.assign(R,DEF);cyclic();seed();ui()};
 $("#rand").onclick=()=>{
   const r=n=>Math.floor(Math.random()*n);
   Object.assign(R,{K:3+r(4),eatT:1+r(2),spread:2+r(2),lonely:1+r(2),crowd:2+r(3),moore:true});
   R.eats=COL.map((_,i)=>COL.map((_,j)=>i!==j&&i<R.K&&j<R.K&&Math.random()<.35));
-  brush=Math.min(brush,R.K);seed();ui()};
+  brush=Math.min(brush,R.K);seed();ui();track("world_random_rules")};
 $("#end").onclick=()=>{
   const t=performance.now();let n=0;
   while(!found&&n<20000&&performance.now()-t<1500){step();n++}
-  fade();say();
+  fade();say();tell("run_to_end");
   if(!found)$("#status").textContent="epoch "+epoch+" · still no loop, press again";
 };
 let painting=false;
@@ -294,11 +299,12 @@ function paint(e){
   for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const i=((y+b+rows)%rows)*cols+(x+a+cols)%cols;g[i]=brush}
   restart();snap();
 }
-cv.addEventListener("pointerdown",e=>{painting=true;cv.setPointerCapture(e.pointerId);paint(e)});
+cv.addEventListener("pointerdown",e=>{painting=true;track("world_paint",{species:brush});cv.setPointerCapture(e.pointerId);paint(e)});
 cv.addEventListener("pointermove",e=>{if(painting)paint(e)});
 cv.addEventListener("pointerup",()=>painting=false);
 cv.addEventListener("pointercancel",()=>painting=false);
 addEventListener("resize",resize);
+new IntersectionObserver((en,o)=>{if(en[0].isIntersecting){track("bio_seen");o.disconnect()}},{threshold:.5}).observe($("#about"));
 $(".down").onclick=e=>{e.preventDefault();$("#about").scrollIntoView()};
 
 cyclic();resize();ui();
@@ -307,5 +313,6 @@ if(!running){for(let i=0;i<40;i++)step();snap();say()}
 requestAnimationFrame(frame);
 </script>
 <script src="assets/favicon.js"></script>
+<script src="assets/analytics.js"></script>
 </body>
 </html>
