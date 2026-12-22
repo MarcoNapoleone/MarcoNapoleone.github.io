@@ -4,7 +4,7 @@
 // Pages call window.track(name, properties) for their own events; any element with data-cookie-settings reopens the banner.
 (function(){
   "use strict";
-  const KEY="";                                   // PostHog project key (phc_...). Empty = analytics off.
+  const KEY="phc_CE2ibUPcEZMeHSnzUxaQP2xpcUVBJfPNDkwMyz4Aa9sd";                                   // PostHog project key (phc_...). Empty = analytics off.
   const HOST="https://eu.i.posthog.com",LIB="https://eu-assets.i.posthog.com/static/array.js";
   let ready=false;const queue=[];
   window.track=function(name,props){if(!KEY)return;if(ready)window.posthog.capture(name,props);else if(queue.length<200)queue.push([name,props])};
