@@ -7,6 +7,8 @@ Uso:
     # metti le foto originali in photos/_incoming/ (non viene committata)
     python scripts/build_photos.py
 
+Le sottocartelle di _incoming/ indicano la fotocamera (es. _incoming/Rollei 35/).
+
 Per ogni foto in photos/_incoming/:
   - crea photos/full/<nome>.jpg   (max 2400 px, senza EXIF/GPS)
   - crea photos/thumbs/<nome>.jpg (max 800 px)
@@ -143,13 +145,14 @@ def main():
         existing = json.loads(JSON_PATH.read_text())
     by_id = {p["id"]: p for p in existing}
 
-    sources = sorted(p for p in INCOMING.glob("*") if p.suffix.lower() in EXTS)
+    sources = sorted(p for p in INCOMING.rglob("*") if p.suffix.lower() in EXTS)
     if not sources and not existing:
         print(f"Nessuna foto in {INCOMING.relative_to(ROOT)}/")
 
     seen = set()
     for src in sources:
-        pid = slugify(src.stem)
+        folder = src.parent.name if src.parent != INCOMING else ""  # sottocartella = fotocamera
+        pid = slugify(f"{folder} {src.stem}")
         seen.add(pid)
         full_p, thumb_p = FULL / f"{pid}.jpg", THUMBS / f"{pid}.jpg"
         with Image.open(src) as raw:
@@ -171,6 +174,9 @@ def main():
             by_id[pid] = entry
         entry.update({"id": pid, "file": f"photos/full/{pid}.jpg", "thumb": f"photos/thumbs/{pid}.jpg",
                       "width": size[0], "height": size[1]})
+        if folder:  # scansioni: EXIF di fotocamera e data sono quelli dello scanner
+            exif = {k: v for k, v in exif.items() if k == "gps"}
+            exif["camera"] = folder
         for k, v in exif.items():  # EXIF riempie solo i campi vuoti
             if entry.get(k) in (None, "", [], 0):
                 entry[k] = v
