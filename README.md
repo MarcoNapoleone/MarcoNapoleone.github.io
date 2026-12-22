@@ -5,18 +5,18 @@ La galleria legge `photos.json`; il JSON lo genera (e aggiorna) lo script `scrip
 
 ## 1. Pubblicare su github.io (gratis)
 
-1. Su GitHub crea un repository **pubblico** chiamato esattamente `Scafooo.github.io`
+1. Su GitHub crea un repository **pubblico** chiamato esattamente `MarcoNapoleone.github.io`
    (`<tuo-username>.github.io`), senza README iniziale.
 2. In questa cartella:
    ```bash
    git init -b main
    git add .
    git commit -m "Primo commit"
-   git remote add origin https://github.com/Scafooo/Scafooo.github.io.git
+   git remote add origin https://github.com/MarcoNapoleone/MarcoNapoleone.github.io.git
    git push -u origin main
    ```
 3. Su GitHub: **Settings → Pages → Build and deployment → Source: Deploy from a branch**,
-   branch `main`, cartella `/ (root)`. Dopo ~1 minuto il sito e' su `https://scafooo.github.io`.
+   branch `main`, cartella `/ (root)`. Dopo ~1 minuto il sito e' su `https://marconapoleone.github.io`.
 
 Per vederlo in locale (il `fetch` del JSON non funziona aprendo il file con doppio click):
 ```bash

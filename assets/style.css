@@ -1,24 +1,23 @@
-/* Mars theme: scientific / paper-like, rust palette. System fonts only: no external requests. */
+/* Scientific / paper-like theme. System fonts only: no external requests. */
 :root {
-  --bg: #f7ede3;
-  --fg: #2b1a13;
-  --muted: #7d6254;
-  --rule: #dcc6b4;
-  --accent: #b23c0e;
-  --panel: #f0e0d0;
-  --glow: rgba(178, 60, 14, .18);
+  --bg: #f4f1e6;
+  --fg: #16181d;
+  --muted: #5b5e66;
+  --rule: #d9d5c5;
+  --accent: #2741c9;
+  --panel: #e8e4d6;
   --serif: "Charter", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #150d0a; --fg: #efdccd; --muted: #aa8b7a; --rule: #3b2720;
-    --accent: #ff7d47; --panel: #1f1310; --glow: rgba(255, 125, 71, .22);
+    --bg: #15161b; --fg: #f1eee3; --muted: #a9abb3; --rule: #33353d;
+    --accent: #8fa2ff; --panel: #1f2127;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #150d0a; --fg: #efdccd; --muted: #aa8b7a; --rule: #3b2720;
-  --accent: #ff7d47; --panel: #1f1310; --glow: rgba(255, 125, 71, .22);
+  --bg: #15161b; --fg: #f1eee3; --muted: #a9abb3; --rule: #33353d;
+  --accent: #8fa2ff; --panel: #1f2127;
 }
 
 * { box-sizing: border-box; }
@@ -70,7 +69,7 @@ figure.fig button { display: block; width: 100%; padding: 0; border: 0; backgrou
 figure.fig img { display: block; width: 100%; height: auto; aspect-ratio: var(--ar); transition: transform .35s ease, filter .35s ease; }
 figure.fig:hover img, figure.fig:focus-within img { transform: scale(1.03); }
 figure.fig figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 10px 8px; color: #fff; font-size: .78rem; line-height: 1.35;
-  background: linear-gradient(to top, rgba(20,8,4,.78), transparent); opacity: 0; transition: opacity .2s; pointer-events: none; }
+  background: linear-gradient(to top, rgba(10,11,14,.78), transparent); opacity: 0; transition: opacity .2s; pointer-events: none; }
 figure.fig:hover figcaption, figure.fig:focus-within figcaption { opacity: 1; }
 figure.fig figcaption b { font-weight: 700; }
 figure.fig figcaption .exif { display: block; font-family: var(--mono); font-size: .66rem; opacity: .85; margin-top: 2px; }
@@ -112,21 +111,5 @@ figure.fig figcaption .exif { display: block; font-family: var(--mono); font-siz
 
 footer { border-top: 1px solid var(--rule); color: var(--muted); font-family: var(--mono); font-size: .75rem; padding: 18px 0 40px; }
 
-/* --- Mars extras --- */
-.telemetry { background: var(--panel); border-bottom: 1px solid var(--rule); font-family: var(--mono); font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.telemetry .wrap { display: flex; flex-wrap: wrap; gap: 2px 22px; padding-top: 5px; padding-bottom: 5px; }
-.telemetry b { color: var(--accent); font-weight: 600; }
-.telemetry .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-right: 6px; vertical-align: middle; animation: pulse 2.4s ease-in-out infinite; }
-@keyframes pulse { 50% { opacity: .25; } }
-@media (prefers-reduced-motion: reduce) { .telemetry .dot { animation: none; } }
-
-.hero { display: flex; align-items: center; gap: 28px; justify-content: space-between; }
-.planet { flex: none; width: 124px; height: 124px; border-radius: 50%; position: relative; overflow: hidden;
-  background:
-    radial-gradient(circle at 30% 28%, rgba(255,214,170,.55), transparent 38%),
-    radial-gradient(ellipse 30% 10% at 62% 58%, rgba(70,20,8,.45), transparent 70%),
-    radial-gradient(ellipse 22% 8% at 38% 70%, rgba(70,20,8,.35), transparent 70%),
-    radial-gradient(circle at 50% 50%, #d4703f 0%, #b23c0e 58%, #5c1f0b 100%);
-  box-shadow: 0 0 40px 6px var(--glow), inset -14px -10px 28px rgba(20,5,2,.55); }
-.planet::after { content: ""; position: absolute; left: 30%; top: 3%; width: 40%; height: 11%; border-radius: 50%; background: rgba(255,246,238,.85); filter: blur(1px); }
-@media (max-width: 520px) { .planet { width: 76px; height: 76px; } }
+/* home title */
+h1.name { font-size: clamp(3rem, 11vw, 5.5rem); line-height: 1.02; letter-spacing: -.02em; margin: 12px 0 14px; }

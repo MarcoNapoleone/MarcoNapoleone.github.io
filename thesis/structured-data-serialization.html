@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Structured Data Serialization — Master’s thesis proposal · Marco Napoleone</title>
+<meta name="description" content="Master’s thesis proposal at Università Roma Tre: how to write knowledge graphs and databases as text for large language models.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Mono:wght@400;700&display=swap">
+<style>
+:root{
+  --bg:#F4F1E6; --ink:#16181D; --muted:#5B5E66; --faint:#8E8B80; --dot:rgba(22,24,29,.2);
+  --accent:#C2332A; --on-accent:#FFFFFF; --slot:#E8E4D6;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#15161B; --ink:#F1EEE3; --muted:#A9ABB3; --faint:#74767E; --dot:rgba(241,238,227,.2);
+    --accent:#FF8A7E; --on-accent:#15161B; --slot:#23252C;
+    color-scheme: dark;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.55}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--accent)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.wrap{max-width:912px;margin:0 auto;padding:28px 24px 64px}
+.mono{font-family:"Space Mono",Menlo,monospace}
+.site{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:baseline;font-family:"Space Mono",Menlo,monospace;font-size:13px}
+.site nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+.site a{text-decoration:none}
+.site a[aria-current="page"]{color:var(--accent);font-weight:700}
+.kicker{display:flex;justify-content:space-between;margin:56px 0 0;font-family:"Space Mono",Menlo,monospace;font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--accent)}
+h1{margin:14px 0 0;font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:clamp(40px,8.2vw,76px);line-height:1.04;letter-spacing:-.01em;text-wrap:balance}
+.sub{margin:8px 0 0;font-size:clamp(20px,3vw,26px);line-height:1.3}
+.tags{margin:24px 0 0;padding-top:12px;border-top:1px solid var(--ink);font-family:"Space Mono",Menlo,monospace;font-size:12px;letter-spacing:.06em;color:var(--muted)}
+.intro{margin:18px 0 0;max-width:70ch;font-size:17px;line-height:1.6}
+figure{margin:28px 0 0}
+.stage{position:relative;width:100%;background-image:radial-gradient(var(--dot) 1.2px,transparent 1.5px);background-size:12px 12px}
+.stage canvas{display:block;width:100%;height:100%}
+.figbar{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;align-items:center;margin-top:10px;font-family:"Space Mono",Menlo,monospace;font-size:12px;color:var(--ink)}
+.figbar p{margin:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0;padding:0;list-style:none}
+.legend li{display:flex;align-items:center;gap:7px}
+.sw{width:11px;height:11px;border-radius:50%;border:1px solid var(--ink);flex:none}
+.toggle{font:inherit;color:var(--ink);background:none;border:1px solid var(--ink);border-radius:999px;padding:6px 14px;min-height:32px;cursor:pointer}
+.toggle:hover{background:var(--ink);color:var(--bg)}
+.hook{margin:28px 0 0;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:clamp(22px,3.4vw,30px);line-height:1.3;text-wrap:balance}
+.steps{margin:28px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.steps h2{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:21px;font-weight:700}
+.steps p,.pair p{margin:6px 0 0;font-size:15px;line-height:1.55;color:var(--muted)}
+.pair{margin:32px 0 0;padding-top:18px;border-top:1px solid var(--ink);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.pair h2,.contact h2{margin:0;font-family:"Space Mono",Menlo,monospace;font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--accent)}
+.contact{margin:32px 0 0;padding-top:18px;border-top:1px solid var(--ink)}
+.contact p{margin:6px 0 0;max-width:70ch}
+.contact .who{font-size:14px;color:var(--muted)}
+.pager{margin:40px 0 0;display:flex;justify-content:space-between;gap:16px;font-family:"Space Mono",Menlo,monospace;font-size:13px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:640px){
+  .steps,.pair{grid-template-columns:1fr;gap:20px}
+  .kicker{margin-top:40px}
+}
+
+.stage.plain{background-image:none;overflow:hidden}
+#ascii{margin:0;font-family:"Space Mono",Menlo,monospace;line-height:1.28;color:var(--ink);white-space:pre;user-select:none}
+#ascii .t{color:var(--faint)}
+#ascii .e{color:var(--accent);font-weight:700}
+#ascii .n{background:var(--accent);color:var(--on-accent);font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<a href="../">Marco Napoleone</a>
+<nav aria-label="Thesis proposals">
+<a href="./">All</a>
+<a href="design-of-experiments.html">01 Design of Experiments</a>
+<a href="structured-data-serialization.html" aria-current="page">02 Structured Data Serialization</a>
+<a href="data-centric-learning.html">03 Data-Centric Learning</a>
+</nav>
+</header>
+<main>
+<p class="kicker"><span>MASTER’S THESIS PROPOSAL</span><span>02 / 03</span></p>
+<h1>Structured Data Serialization.</h1>
+<p class="sub">For large language models.</p>
+<p class="tags">KNOWLEDGE GRAPHS · LLMS · DATA REPRESENTATION</p>
+<p class="intro">LLMs read text, but much of what we know lives in graphs and tables. Triples, JSON, SQL schemas, plain sentences: each way of writing the same facts costs a different number of tokens and can change the answer. This thesis measures how much, and looks for better serializations.</p>
+<figure>
+<div class="stage plain" id="stage">
+<p class="sr">A small knowledge graph about Rome, Italy and the EU, drawn with text characters. Its nodes drift slowly. From left to right the drawing dissolves into a dense stream of text, which keeps switching between formats: triples, JSON, plain sentences, SQL.</p>
+<pre id="ascii" aria-hidden="true"></pre>
+</div>
+<figcaption class="figbar">
+<p aria-hidden="true">Same facts, now written as <strong id="fmt">triples</strong></p>
+<button class="toggle" id="toggle" type="button">Pause animation</button>
+</figcaption>
+</figure>
+<p class="hook">A graph is not a sentence. LLMs only read sentences.</p>
+<ol class="steps">
+<li><h2>Survey</h2><p>Map how structured data reaches an LLM today: triples, JSON, adjacency lists, tables, SQL schemas, verbalized text.</p></li>
+<li><h2>Benchmark</h2><p>Score each format on real tasks (KG question answering, text-to-SQL, record matching) by accuracy and token cost.</p></li>
+<li><h2>Optimize</h2><p>Prune, order and compress the serialization to fit a token budget without losing accuracy.</p></li>
+</ol>
+<section class="pair">
+<div><h2>YOU BRING</h2><p>Fluent Python. Hands-on experience with LLMs, through APIs or Hugging Face. Database and graph basics: SQL; RDF or Cypher is a plus. Experimental curiosity.</p></div>
+<div><h2>YOU GAIN</h2><p>Skills in RAG, GraphRAG and agent memory, among the most sought-after in industry. Access to the lab’s models and GPUs. A method for running LLM experiments rigorously, not by feel.</p></div>
+</section>
+<section class="contact">
+<h2>INTERESTED?</h2>
+<p>Write to <a href="mailto:marco.napoleone@uniroma3.it">marco.napoleone@uniroma3.it</a> or <a href="mailto:paolo.merialdo@uniroma3.it">paolo.merialdo@uniroma3.it</a>, or stop by room 2.17.</p>
+<p class="who">Marco Napoleone · Prof. Paolo Merialdo · Università Roma Tre</p>
+</section>
+<nav class="pager" aria-label="Other proposals">
+<a href="design-of-experiments.html">Previous: Design of Experiments</a>
+<a href="data-centric-learning.html">Next: Data-Centric Learning</a>
+</nav>
+</main>
+</div>
+<script>
+
+"use strict";
+const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const reduceMq = matchMedia("(prefers-reduced-motion: reduce)");
+const darkMq = matchMedia("(prefers-color-scheme: dark)");
+// Runs draw(t) on every frame while playing; one still frame when motion is reduced or paused.
+function runner(draw, stillT){
+  const btn = document.getElementById("toggle");
+  let playing = !reduceMq.matches, t = stillT, last = null, raf = 0;
+  function frame(now){
+    if(last !== null) t += Math.min(0.1, (now - last) / 1000);
+    last = now; draw(t);
+    if(playing) raf = requestAnimationFrame(frame);
+  }
+  function sync(){
+    cancelAnimationFrame(raf); last = null;
+    btn.textContent = playing ? "Pause animation" : "Play animation";
+    btn.setAttribute("aria-pressed", String(!playing));
+    if(playing) raf = requestAnimationFrame(frame); else draw(t);
+  }
+  btn.addEventListener("click", () => { playing = !playing; sync(); });
+  reduceMq.addEventListener("change", () => { playing = !reduceMq.matches; sync(); });
+  darkMq.addEventListener("change", () => { if(!playing) draw(t); });
+  document.addEventListener("visibilitychange", () => { if(document.hidden){ cancelAnimationFrame(raf); last = null; } else if(playing){ raf = requestAnimationFrame(frame); } });
+  addEventListener("resize", () => { if(!playing) draw(t); });
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if(!playing) draw(t); });
+  sync();
+}
+function fitCanvas(canvas){
+  const r = canvas.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+  const w = Math.round(r.width), h = Math.round(r.height);
+  if(canvas.width !== w * dpr || canvas.height !== h * dpr){ canvas.width = w * dpr; canvas.height = h * dpr; }
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+  return {ctx, w, h};
+}
+
+
+const pre = document.getElementById("ascii"), stage = document.getElementById("stage"), fmtEl = document.getElementById("fmt");
+const C = 86, R = 24;
+const NODES = [["Rome", 12, 4, 3, 1.5, 0.0], ["Italy", 35, 11, 4, 2, 1.3], ["EU", 58, 5, 4, 1.5, 2.1], ["Tiber", 10, 19, 3, 1.5, 3.4], ["1957", 73, 14, 3, 2, 4.4], ["Euro", 49, 20, 4, 1.5, 5.2]];
+const EDGES = [[0, 1], [1, 2], [0, 3], [2, 4], [1, 5], [2, 5], [3, 1]];
+const FORMATS = [
+  ["triples", "(Rome, capital_of, Italy) (Italy, member_of, EU) (EU, founded, 1957) (Rome, on_river, Tiber) (Italy, uses, Euro) "],
+  ["JSON", '{"Rome": {"capital_of": "Italy", "on_river": "Tiber"}, "Italy": {"member_of": "EU", "uses": "Euro"}, "EU": {"founded": 1957}} '],
+  ["plain sentences", "Rome is the capital of Italy and lies on the Tiber. Italy is a member of the EU, founded in 1957, and uses the Euro. "],
+  ["SQL", "SELECT capital FROM country WHERE name = 'Italy'; SELECT founded FROM org WHERE name = 'EU'; SELECT currency FROM country; "]
+];
+const hash = (x, y, s) => { let n = (x * 374761393 + y * 668265263 + s * 2147483647) | 0; n = (n ^ (n >>> 13)) * 1274126177 | 0; return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const PHASE = 5.5;
+let ratio = 0.6, lastKey = "", lastFmt = "";
+function measure(){
+  const c = document.createElement("canvas").getContext("2d"); c.font = "100px 'Space Mono', monospace";
+  const m = c.measureText("MMMMMMMMMM").width / 1000; if(m > 0.4 && m < 0.8) ratio = m;
+  pre.style.fontSize = (stage.clientWidth / (C * ratio)).toFixed(2) + "px";
+}
+function draw(t){
+  const key = Math.floor(t * 11) + ":" + stage.clientWidth;
+  if(key === lastKey) return; lastKey = key;
+  measure();
+  const grid = Array.from({length: R}, () => new Array(C).fill(null));
+  const pos = NODES.map(([, x, y, ax, ay, ph]) => [Math.round(x + ax * Math.sin(t * 0.5 + ph)), Math.round(y + ay * Math.cos(t * 0.37 + ph * 1.7))]);
+  for(const [a, b] of EDGES){
+    const [x0, y0] = pos[a], [x1, y1] = pos[b], dx = x1 - x0, dy = y1 - y0, n = Math.max(Math.abs(dx), Math.abs(dy));
+    const sl = dx === 0 ? 99 : dy / dx, ch = dy === 0 || Math.abs(sl) < 0.3 ? "-" : Math.abs(sl) > 2.5 ? "|" : sl > 0 ? "\\" : "/";
+    for(let i = 0; i <= n; i++){ const x = Math.round(x0 + dx * i / n), y = Math.round(y0 + dy * i / n); if(grid[y] && x >= 0 && x < C) grid[y][x] = ["e", ch]; }
+  }
+  NODES.forEach(([name], i) => { const lab = " " + name + " ", [x, y] = pos[i], st = x - (lab.length >> 1);
+    for(let j = 0; j < lab.length; j++) if(grid[y] && st + j >= 0 && st + j < C) grid[y][st + j] = ["n", lab[j]]; });
+  const ph = Math.floor(t / PHASE), f0 = FORMATS[ph % 4], f1 = FORMATS[(ph + 1) % 4], wipe = Math.max(0, (t / PHASE - ph - 0.72) / 0.28);
+  const name = wipe > 0.5 ? f1[0] : f0[0]; if(name !== lastFmt){ lastFmt = name; fmtEl.textContent = name; }
+  const flow = Math.floor(t * 5);
+  let html = "";
+  for(let y = 0; y < R; y++){
+    let run = "", cls = "";
+    const flush = () => { if(run){ html += cls === "s" ? run : '<span class="' + cls + '">' + esc(run) + "</span>"; run = ""; } };
+    for(let x = 0; x < C; x++){
+      let c = grid[y][x];
+      if(!c){
+        const p = 0.03 + 0.93 * Math.pow(x / C, 1.7);
+        if(hash(x, y, 1) < p){ const s = (hash(x, y, 2) < wipe ? f1 : f0)[1]; c = ["t", s[(y * 37 + x + flow) % s.length]]; if(c[1] === " ") c = ["s", " "]; }
+        else c = ["s", " "];
+      }
+      if(c[0] !== cls){ flush(); cls = c[0]; }
+      run += c[1];
+    }
+    flush(); html += "\n";
+  }
+  pre.innerHTML = html;
+}
+runner(draw, 1.2);
+
+</script>
+</body>
+</html>

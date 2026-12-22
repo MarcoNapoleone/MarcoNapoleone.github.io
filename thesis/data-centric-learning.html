@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data-Centric Learning — Master’s thesis proposal · Marco Napoleone</title>
+<meta name="description" content="Master’s thesis proposal at Università Roma Tre: active learning and data augmentation, choosing which data to label and which to multiply.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Mono:wght@400;700&display=swap">
+<style>
+:root{
+  --bg:#F4F1E6; --ink:#16181D; --muted:#5B5E66; --faint:#8E8B80; --dot:rgba(22,24,29,.2);
+  --accent:#D7007A; --on-accent:#FFFFFF; --slot:#E8E4D6;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#15161B; --ink:#F1EEE3; --muted:#A9ABB3; --faint:#74767E; --dot:rgba(241,238,227,.2);
+    --accent:#FF6DB8; --on-accent:#15161B; --slot:#23252C;
+    color-scheme: dark;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.55}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--accent)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.wrap{max-width:912px;margin:0 auto;padding:28px 24px 64px}
+.mono{font-family:"Space Mono",Menlo,monospace}
+.site{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:baseline;font-family:"Space Mono",Menlo,monospace;font-size:13px}
+.site nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+.site a{text-decoration:none}
+.site a[aria-current="page"]{color:var(--accent);font-weight:700}
+.kicker{display:flex;justify-content:space-between;margin:56px 0 0;font-family:"Space Mono",Menlo,monospace;font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--accent)}
+h1{margin:14px 0 0;font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:clamp(40px,8.2vw,76px);line-height:1.04;letter-spacing:-.01em;text-wrap:balance}
+.sub{margin:8px 0 0;font-size:clamp(20px,3vw,26px);line-height:1.3}
+.tags{margin:24px 0 0;padding-top:12px;border-top:1px solid var(--ink);font-family:"Space Mono",Menlo,monospace;font-size:12px;letter-spacing:.06em;color:var(--muted)}
+.intro{margin:18px 0 0;max-width:70ch;font-size:17px;line-height:1.6}
+figure{margin:28px 0 0}
+.stage{position:relative;width:100%;background-image:radial-gradient(var(--dot) 1.2px,transparent 1.5px);background-size:12px 12px}
+.stage canvas{display:block;width:100%;height:100%}
+.figbar{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;align-items:center;margin-top:10px;font-family:"Space Mono",Menlo,monospace;font-size:12px;color:var(--ink)}
+.figbar p{margin:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0;padding:0;list-style:none}
+.legend li{display:flex;align-items:center;gap:7px}
+.sw{width:11px;height:11px;border-radius:50%;border:1px solid var(--ink);flex:none}
+.toggle{font:inherit;color:var(--ink);background:none;border:1px solid var(--ink);border-radius:999px;padding:6px 14px;min-height:32px;cursor:pointer}
+.toggle:hover{background:var(--ink);color:var(--bg)}
+.hook{margin:28px 0 0;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:clamp(22px,3.4vw,30px);line-height:1.3;text-wrap:balance}
+.steps{margin:28px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.steps h2{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:21px;font-weight:700}
+.steps p,.pair p{margin:6px 0 0;font-size:15px;line-height:1.55;color:var(--muted)}
+.pair{margin:32px 0 0;padding-top:18px;border-top:1px solid var(--ink);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.pair h2,.contact h2{margin:0;font-family:"Space Mono",Menlo,monospace;font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--accent)}
+.contact{margin:32px 0 0;padding-top:18px;border-top:1px solid var(--ink)}
+.contact p{margin:6px 0 0;max-width:70ch}
+.contact .who{font-size:14px;color:var(--muted)}
+.pager{margin:40px 0 0;display:flex;justify-content:space-between;gap:16px;font-family:"Space Mono",Menlo,monospace;font-size:13px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:640px){
+  .steps,.pair{grid-template-columns:1fr;gap:20px}
+  .kicker{margin-top:40px}
+}
+
+.stage{aspect-ratio:16/10}
+.stage.plain{background-image:none}
+@media (max-width:640px){.stage{aspect-ratio:1/1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<a href="../">Marco Napoleone</a>
+<nav aria-label="Thesis proposals">
+<a href="./">All</a>
+<a href="design-of-experiments.html">01 Design of Experiments</a>
+<a href="structured-data-serialization.html">02 Structured Data Serialization</a>
+<a href="data-centric-learning.html" aria-current="page">03 Data-Centric Learning</a>
+</nav>
+</header>
+<main>
+<p class="kicker"><span>MASTER’S THESIS PROPOSAL</span><span>03 / 03</span></p>
+<h1>Data-Centric Learning.</h1>
+<p class="sub">Choosing what data to work on.</p>
+<p class="tags">ACTIVE LEARNING · DATA AUGMENTATION · ENTITY RESOLUTION</p>
+<p class="intro">Labels are expensive, and not all data is worth the same. The examples near the decision margin teach a model the most: those are the ones to label, and the ones worth multiplying through augmentation. This thesis studies the two choices together, under a fixed budget, with entity resolution as the test bed.</p>
+<figure>
+<div class="stage plain" id="stage"><canvas id="cv" role="img" aria-label="Two data distributions printed as a four-colour halftone, like pop art or the pixels of a television: cyan dots for class A, magenta dots for class B. The two distributions slowly swell and shrink, and every dot changes size with them. A curved decision boundary runs between them; along it, yellow dots mark augmented twins and black dots mark the examples worth labeling. Below, two bell curves show the width of each distribution."></canvas></div>
+<figcaption class="figbar">
+<ul class="legend" aria-hidden="true">
+<li><span class="sw" style="background:#00AEEF"></span>Class A</li>
+<li><span class="sw" style="background:#EC008C"></span>Class B</li>
+<li><span class="sw" style="background:#FFE600"></span>Augmented twins</li>
+<li><span class="sw" style="background:var(--ink)"></span>Label here</li>
+</ul>
+<button class="toggle" id="toggle" type="button">Pause animation</button>
+</figcaption>
+</figure>
+<p class="hook">Which data deserves a label? Which deserves a twin?</p>
+<ol class="steps">
+<li><h2>Review</h2><p>Compare selection strategies (uncertainty, diversity, core sets, Bayesian acquisition) and augmentation techniques for structured data.</p></li>
+<li><h2>Build</h2><p>A pipeline that pairs selection with targeted augmentation of hard examples and rare classes, tested on standard benchmarks.</p></li>
+<li><h2>Adapt</h2><p>Decide dynamically how to spend the budget: label, augment, or use pseudo-labels and LLMs as cheaper sources of labels.</p></li>
+</ol>
+<section class="pair">
+<div><h2>YOU BRING</h2><p>Solid machine learning and deep learning. PyTorch and Hugging Face Transformers. Fluent Python. Optimization or Bayesian statistics is a plus.</p></div>
+<div><h2>YOU GAIN</h2><p>Hands-on data-centric AI: cutting the cost of data, a concrete problem for any company doing ML. The lab’s code base and a proven experimental protocol. Work on an active research line, with room to publish.</p></div>
+</section>
+<section class="contact">
+<h2>INTERESTED?</h2>
+<p>Write to <a href="mailto:marco.napoleone@uniroma3.it">marco.napoleone@uniroma3.it</a> or <a href="mailto:paolo.merialdo@uniroma3.it">paolo.merialdo@uniroma3.it</a>, or stop by room 2.17.</p>
+<p class="who">Marco Napoleone · Prof. Paolo Merialdo · Università Roma Tre</p>
+</section>
+<nav class="pager" aria-label="Other proposals">
+<a href="structured-data-serialization.html">Previous: Structured Data Serialization</a>
+<a href="design-of-experiments.html">Next: Design of Experiments</a>
+</nav>
+</main>
+</div>
+<script>
+
+"use strict";
+const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const reduceMq = matchMedia("(prefers-reduced-motion: reduce)");
+const darkMq = matchMedia("(prefers-color-scheme: dark)");
+// Runs draw(t) on every frame while playing; one still frame when motion is reduced or paused.
+function runner(draw, stillT){
+  const btn = document.getElementById("toggle");
+  let playing = !reduceMq.matches, t = stillT, last = null, raf = 0;
+  function frame(now){
+    if(last !== null) t += Math.min(0.1, (now - last) / 1000);
+    last = now; draw(t);
+    if(playing) raf = requestAnimationFrame(frame);
+  }
+  function sync(){
+    cancelAnimationFrame(raf); last = null;
+    btn.textContent = playing ? "Pause animation" : "Play animation";
+    btn.setAttribute("aria-pressed", String(!playing));
+    if(playing) raf = requestAnimationFrame(frame); else draw(t);
+  }
+  btn.addEventListener("click", () => { playing = !playing; sync(); });
+  reduceMq.addEventListener("change", () => { playing = !reduceMq.matches; sync(); });
+  darkMq.addEventListener("change", () => { if(!playing) draw(t); });
+  document.addEventListener("visibilitychange", () => { if(document.hidden){ cancelAnimationFrame(raf); last = null; } else if(playing){ raf = requestAnimationFrame(frame); } });
+  addEventListener("resize", () => { if(!playing) draw(t); });
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if(!playing) draw(t); });
+  sync();
+}
+function fitCanvas(canvas){
+  const r = canvas.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+  const w = Math.round(r.width), h = Math.round(r.height);
+  if(canvas.width !== w * dpr || canvas.height !== h * dpr){ canvas.width = w * dpr; canvas.height = h * dpr; }
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+  return {ctx, w, h};
+}
+
+
+const canvas = document.getElementById("cv");
+const g = (x, y, cx, cy, sx, sy) => Math.exp(-0.5 * (((x - cx) / sx) ** 2 + ((y - cy) / sy) ** 2));
+function bez(p, u){ const v = 1 - u; return [v * v * v * p[0][0] + 3 * v * v * u * p[1][0] + 3 * v * u * u * p[2][0] + u * u * u * p[3][0], v * v * v * p[0][1] + 3 * v * v * u * p[1][1] + 3 * v * u * u * p[2][1] + u * u * u * p[3][1]]; }
+function draw(t){
+  const {ctx, w, h} = fitCanvas(canvas);
+  const dark = darkMq.matches, ink = cssVar("--ink"), bg = cssVar("--bg");
+  const COL = {c: "#00AEEF", m: "#EC008C", y: "#FFE600", k: ink};
+  const fh = h * 0.8, u = w / 682;                       // field height; scale unit
+  const sA = 1 + 0.22 * Math.sin(t * 0.55), sB = 1 + 0.22 * Math.sin(t * 0.55 + 2.4);
+  const A = [w * 0.30 + 10 * u * Math.sin(t * 0.3), fh * 0.42, 118 * u * sA, 86 * u * sA];
+  const B = [w * 0.71 + 10 * u * Math.cos(t * 0.27), fh * 0.60, 118 * u * sB, 86 * u * sB];
+  const sway = 16 * u * Math.sin(t * 0.4), shift = 26 * u * (sA - sB);   // the boundary yields to the larger class
+  const P = [[w * 0.66 + shift, -0.03 * fh], [w * 0.62 + shift + sway, fh * 0.36], [w * 0.43 + shift - sway, fh * 0.54], [w * 0.36 + shift, fh * 1.02]];
+  const pts = []; for(let i = 0; i <= 40; i++) pts.push(bez(P, i / 40));
+  const cols = w < 560 ? 30 : 44, cell = w / cols, rows = Math.floor(fh / cell), Rm = cell * 0.275;
+  const lists = {y: [], c: [], m: [], k: []};
+  for(let j = 0; j < rows; j++) for(let i = 0; i < cols; i++){
+    const x = i * cell, y = j * cell, cx = x + cell / 2, cy = y + cell / 2;
+    const a = g(cx, cy, ...A), b = g(cx, cy, ...B), dens = Math.max(a, b);
+    let d = 1e9; for(const q of pts){ const dd = (q[0] - cx) ** 2 + (q[1] - cy) ** 2; if(dd < d) d = dd; } d = Math.sqrt(d) / u;
+    const on = dens > 0.12;
+    const yv = on ? Math.pow(Math.max(0, 1 - d / 62), 0.7) * (0.45 + dens) : 0, kv = on ? Math.max(0, 1 - d / 30) * (0.35 + 1.3 * dens) : 0;
+    const q = cell / 4;
+    for(const [key, v, dx, dy] of [["c", a, q, q], ["m", b, 3 * q, q], ["y", yv, q, 3 * q], ["k", kv, 3 * q, 3 * q]]){
+      const r = Rm * Math.pow(Math.min(1, v), 0.75); if(r > 0.45) lists[key].push(x + dx, y + dy, r);
+    }
+  }
+  ctx.globalCompositeOperation = dark ? "screen" : "multiply";
+  for(const key of ["y", "c", "m", "k"]){
+    ctx.fillStyle = COL[key]; ctx.beginPath(); const L = lists[key];
+    if(key === "k") ctx.globalCompositeOperation = "source-over";
+    for(let n = 0; n < L.length; n += 3){ ctx.moveTo(L[n] + L[n + 2], L[n + 1]); ctx.arc(L[n], L[n + 1], L[n + 2], 0, 7); }
+    ctx.fill();
+  }
+  ctx.globalCompositeOperation = "source-over";
+  // decision boundary: thin ink line on a paper-coloured halo
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, rows * cell); ctx.clip();
+  const curve = new Path2D(); curve.moveTo(...P[0]); curve.bezierCurveTo(...P[1], ...P[2], ...P[3]);
+  ctx.lineCap = "round"; ctx.strokeStyle = bg; ctx.lineWidth = 9; ctx.stroke(curve); ctx.strokeStyle = ink; ctx.lineWidth = 2; ctx.stroke(curve);
+  ctx.restore();
+  // the two gaussians, as curves
+  const base = h - 20, top = fh + 8, H = base - top;
+  ctx.strokeStyle = ink; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(0, base); ctx.lineTo(w, base); ctx.stroke();
+  for(const [D, col, lab] of [[A, COL.c, "CLASS A"], [B, COL.m, "CLASS B"]]){
+    const pk = H * Math.min(1, 100 * u / D[2]); ctx.beginPath(); ctx.moveTo(0, base);
+    for(let x = 0; x <= w; x += 3) ctx.lineTo(x, base - pk * Math.exp(-0.5 * ((x - D[0]) / D[2]) ** 2));
+    ctx.lineTo(w, base); ctx.globalAlpha = 0.3; ctx.fillStyle = col; ctx.fill(); ctx.globalAlpha = 1; ctx.strokeStyle = col; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.font = "12px 'Space Mono', monospace"; ctx.fillStyle = ink; ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillText(lab, D[0], base + 5);
+  }
+}
+runner(draw, 0.9);
+
+</script>
+</body>
+</html>

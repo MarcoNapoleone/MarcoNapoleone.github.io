@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thesis proposals &middot; Marco Napoleone</title>
+  <meta name="description" content="Master's thesis proposals at Roma Tre University: design of experiments, structured data serialization, data-centric learning.">
+  <link rel="stylesheet" href="../assets/style.css">
+  <style>
+    .cards { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+    .cards a { display: flex; flex-direction: column; height: 100%; color: var(--fg); text-decoration: none; border-top: 3px solid var(--c); }
+    .cards img { display: block; width: 100%; height: auto; background: #f4f1e6; }
+    .cards .no { font-family: var(--mono); font-size: .75rem; color: var(--c); font-weight: 700; margin: 12px 0 4px; }
+    .cards h2 { margin: 0; padding: 0; border: 0; font-size: 1.35rem; line-height: 1.2; }
+    .cards p { margin: 6px 0 0; color: var(--muted); font-size: .92rem; }
+    .cards a:hover h2 { color: var(--c); }
+    .contact { margin-top: 44px; border-top: 1px solid var(--rule); padding-top: 14px; }
+    @media (max-width: 760px) { .cards { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="../">Marco Napoleone</a>
+      <nav>
+        <a href="../">Home</a>
+        <a href="../photos.html">Photographs</a>
+        <a href="./" aria-current="page">Theses</a>
+        <button id="theme-toggle" type="button" aria-label="Toggle theme">Theme</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>Thesis proposals</h1>
+    <p class="byline">Master&rsquo;s theses at Roma Tre University, with Prof. Paolo Merialdo.</p>
+    <ul class="cards">
+      <li><a href="design-of-experiments.html" style="--c:#2741c9">
+        <img src="img/design-of-experiments.jpg" alt="">
+        <span class="no">01</span><h2>Design of Experiments</h2><p>For data management research.</p></a></li>
+      <li><a href="structured-data-serialization.html" style="--c:#c2332a">
+        <img src="img/structured-data-serialization.jpg" alt="">
+        <span class="no">02</span><h2>Structured Data Serialization</h2><p>For large language models.</p></a></li>
+      <li><a href="data-centric-learning.html" style="--c:#d7007a">
+        <img src="img/data-centric-learning.jpg" alt="">
+        <span class="no">03</span><h2>Data-Centric Learning</h2><p>Choosing what data to work on.</p></a></li>
+    </ul>
+    <p class="contact">Interested? Write to <a href="mailto:marco.napoleone@uniroma3.it">marco.napoleone@uniroma3.it</a> or <a href="mailto:paolo.merialdo@uniroma3.it">paolo.merialdo@uniroma3.it</a>, or stop by room 2.17.</p>
+  </main>
+
+  <footer><div class="wrap">&copy; Marco Napoleone</div></footer>
+  <script src="../assets/theme.js"></script>
+</body>
+</html>

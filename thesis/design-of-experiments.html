@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design of Experiments — Master’s thesis proposal · Marco Napoleone</title>
+<meta name="description" content="Master’s thesis proposal at Università Roma Tre: rigorous experimental design and statistical validation for data management research.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Mono:wght@400;700&display=swap">
+<style>
+:root{
+  --bg:#F4F1E6; --ink:#16181D; --muted:#5B5E66; --faint:#8E8B80; --dot:rgba(22,24,29,.2);
+  --accent:#2741C9; --on-accent:#FFFFFF; --slot:#E8E4D6;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#15161B; --ink:#F1EEE3; --muted:#A9ABB3; --faint:#74767E; --dot:rgba(241,238,227,.2);
+    --accent:#8FA2FF; --on-accent:#15161B; --slot:#23252C;
+    color-scheme: dark;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,"Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.55}
+a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:var(--accent)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.wrap{max-width:912px;margin:0 auto;padding:28px 24px 64px}
+.mono{font-family:"Space Mono",Menlo,monospace}
+.site{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;align-items:baseline;font-family:"Space Mono",Menlo,monospace;font-size:13px}
+.site nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+.site a{text-decoration:none}
+.site a[aria-current="page"]{color:var(--accent);font-weight:700}
+.kicker{display:flex;justify-content:space-between;margin:56px 0 0;font-family:"Space Mono",Menlo,monospace;font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--accent)}
+h1{margin:14px 0 0;font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:clamp(40px,8.2vw,76px);line-height:1.04;letter-spacing:-.01em;text-wrap:balance}
+.sub{margin:8px 0 0;font-size:clamp(20px,3vw,26px);line-height:1.3}
+.tags{margin:24px 0 0;padding-top:12px;border-top:1px solid var(--ink);font-family:"Space Mono",Menlo,monospace;font-size:12px;letter-spacing:.06em;color:var(--muted)}
+.intro{margin:18px 0 0;max-width:70ch;font-size:17px;line-height:1.6}
+figure{margin:28px 0 0}
+.stage{position:relative;width:100%;background-image:radial-gradient(var(--dot) 1.2px,transparent 1.5px);background-size:12px 12px}
+.stage canvas{display:block;width:100%;height:100%}
+.figbar{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:space-between;align-items:center;margin-top:10px;font-family:"Space Mono",Menlo,monospace;font-size:12px;color:var(--ink)}
+.figbar p{margin:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0;padding:0;list-style:none}
+.legend li{display:flex;align-items:center;gap:7px}
+.sw{width:11px;height:11px;border-radius:50%;border:1px solid var(--ink);flex:none}
+.toggle{font:inherit;color:var(--ink);background:none;border:1px solid var(--ink);border-radius:999px;padding:6px 14px;min-height:32px;cursor:pointer}
+.toggle:hover{background:var(--ink);color:var(--bg)}
+.hook{margin:28px 0 0;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:clamp(22px,3.4vw,30px);line-height:1.3;text-wrap:balance}
+.steps{margin:28px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.steps h2{margin:0;font-family:Georgia,"Times New Roman",serif;font-size:21px;font-weight:700}
+.steps p,.pair p{margin:6px 0 0;font-size:15px;line-height:1.55;color:var(--muted)}
+.pair{margin:32px 0 0;padding-top:18px;border-top:1px solid var(--ink);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.pair h2,.contact h2{margin:0;font-family:"Space Mono",Menlo,monospace;font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--accent)}
+.contact{margin:32px 0 0;padding-top:18px;border-top:1px solid var(--ink)}
+.contact p{margin:6px 0 0;max-width:70ch}
+.contact .who{font-size:14px;color:var(--muted)}
+.pager{margin:40px 0 0;display:flex;justify-content:space-between;gap:16px;font-family:"Space Mono",Menlo,monospace;font-size:13px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:640px){
+  .steps,.pair{grid-template-columns:1fr;gap:20px}
+  .kicker{margin-top:40px}
+}
+
+.stage{aspect-ratio:16/9}
+@media (max-width:640px){.stage{aspect-ratio:3/4}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+<a href="../">Marco Napoleone</a>
+<nav aria-label="Thesis proposals">
+<a href="./">All</a>
+<a href="design-of-experiments.html" aria-current="page">01 Design of Experiments</a>
+<a href="structured-data-serialization.html">02 Structured Data Serialization</a>
+<a href="data-centric-learning.html">03 Data-Centric Learning</a>
+</nav>
+</header>
+<main>
+<p class="kicker"><span>MASTER’S THESIS PROPOSAL</span><span>01 / 03</span></p>
+<h1>Design of Experiments.</h1>
+<p class="sub">For data management research.</p>
+<p class="tags">RESEARCH DESIGN · STATISTICAL TESTING · REPRODUCIBILITY</p>
+<p class="intro">Many published comparisons would not survive a second look: one seed, a lucky split, baselines left untuned. This thesis re-runs entity resolution methods under a rigorous experimental design and asks which conclusions still hold.</p>
+<figure>
+<div class="stage" id="stage"><canvas id="cv" role="img" aria-label="A rotating cube whose eight corners are the eight runs of a two-by-two-by-two factorial design: number of seeds, data split and tuning budget. Each corner is marked with the method that wins there: solid for A, ring for B, hatched for C. Beside it, three bell curves show the score distributions of the three methods for the highlighted corner, and they shift as the highlight moves from corner to corner."></canvas></div>
+<figcaption class="figbar">
+<p id="readout" aria-hidden="true">Run 1 of 8</p>
+<button class="toggle" id="toggle" type="button">Pause animation</button>
+</figcaption>
+</figure>
+<p class="hook">Eight corners, three winners. Which conclusion survives?</p>
+<ol class="steps">
+<li><h2>Audit</h2><p>Study how published papers set up their experiments (splits, seeds, tuning, labels) and find the factors that can flip a result.</p></li>
+<li><h2>Re-run</h2><p>Re-run known methods in a factorial design and compare them with bootstrap, effect sizes and corrected tests.</p></li>
+<li><h2>Generalize</h2><p>Distill a reusable protocol and a small library for statistically sound method comparison.</p></li>
+</ol>
+<section class="pair">
+<div><h2>YOU BRING</h2><p>Solid inferential statistics: hypothesis tests, confidence intervals, ANOVA. Machine learning fundamentals. Fluent Python (pandas, SciPy, statsmodels); PyTorch is a plus.</p></div>
+<div><h2>YOU GAIN</h2><p>Design of Experiments, a skill valued well beyond academia: manufacturing, pharma, A/B testing, MLOps. Close guidance on writing a rigorous scientific document. A chance to contribute to a publication.</p></div>
+</section>
+<section class="contact">
+<h2>INTERESTED?</h2>
+<p>Write to <a href="mailto:marco.napoleone@uniroma3.it">marco.napoleone@uniroma3.it</a> or <a href="mailto:paolo.merialdo@uniroma3.it">paolo.merialdo@uniroma3.it</a>, or stop by room 2.17.</p>
+<p class="who">Marco Napoleone · Prof. Paolo Merialdo · Università Roma Tre</p>
+</section>
+<nav class="pager" aria-label="Other proposals">
+<a href="data-centric-learning.html">Previous: Data-Centric Learning</a>
+<a href="structured-data-serialization.html">Next: Structured Data Serialization</a>
+</nav>
+</main>
+</div>
+<script>
+
+"use strict";
+const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const reduceMq = matchMedia("(prefers-reduced-motion: reduce)");
+const darkMq = matchMedia("(prefers-color-scheme: dark)");
+// Runs draw(t) on every frame while playing; one still frame when motion is reduced or paused.
+function runner(draw, stillT){
+  const btn = document.getElementById("toggle");
+  let playing = !reduceMq.matches, t = stillT, last = null, raf = 0;
+  function frame(now){
+    if(last !== null) t += Math.min(0.1, (now - last) / 1000);
+    last = now; draw(t);
+    if(playing) raf = requestAnimationFrame(frame);
+  }
+  function sync(){
+    cancelAnimationFrame(raf); last = null;
+    btn.textContent = playing ? "Pause animation" : "Play animation";
+    btn.setAttribute("aria-pressed", String(!playing));
+    if(playing) raf = requestAnimationFrame(frame); else draw(t);
+  }
+  btn.addEventListener("click", () => { playing = !playing; sync(); });
+  reduceMq.addEventListener("change", () => { playing = !reduceMq.matches; sync(); });
+  darkMq.addEventListener("change", () => { if(!playing) draw(t); });
+  document.addEventListener("visibilitychange", () => { if(document.hidden){ cancelAnimationFrame(raf); last = null; } else if(playing){ raf = requestAnimationFrame(frame); } });
+  addEventListener("resize", () => { if(!playing) draw(t); });
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if(!playing) draw(t); });
+  sync();
+}
+function fitCanvas(canvas){
+  const r = canvas.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+  const w = Math.round(r.width), h = Math.round(r.height);
+  if(canvas.width !== w * dpr || canvas.height !== h * dpr){ canvas.width = w * dpr; canvas.height = h * dpr; }
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+  return {ctx, w, h};
+}
+
+
+const canvas = document.getElementById("cv"), readout = document.getElementById("readout");
+const V = []; for(let i = 0; i < 8; i++) V.push([(i & 1) ? 1 : -1, (i & 2) ? 1 : -1, (i & 4) ? 1 : -1]);
+const E = []; for(let i = 0; i < 8; i++) for(const b of [1, 2, 4]) if(!(i & b)) E.push([i, i | b]);
+const WIN = ["A", "B", "A", "C", "B", "B", "C", "A"];
+const ORDER = [0, 1, 3, 2, 6, 7, 5, 4];           // walk along edges, one factor changes at a time
+const SEEDS = ["1 seed", "5 seeds"], SPLIT = ["random split", "fixed split"], BUDGET = ["default tuning", "tuned baselines"];
+function params(i){                                  // score distributions of the three methods in run i
+  const sd = (i & 1) ? 0.011 : 0.021, w = WIN[i], m = {};
+  const others = "ABC".replace(w, "");
+  m[w] = 0.868; m[others[(i >> 1) & 1]] = 0.853; m[others[1 - ((i >> 1) & 1)]] = 0.84;
+  return {A: [m.A, sd], B: [m.B, sd * 1.15], C: [m.C, sd * 0.9]};
+}
+const ease = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
+const DWELL = 2.8;
+let shown = -1;
+function hatch(ctx, x0, y0, x1, y1, col){
+  ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.beginPath();
+  for(let k = x0 - (y1 - y0); k < x1; k += 6){ ctx.moveTo(k, y1); ctx.lineTo(k + (y1 - y0), y0); }
+  ctx.stroke();
+}
+function draw(t){
+  const {ctx, w, h} = fitCanvas(canvas);
+  const ink = cssVar("--ink"), bg = cssVar("--bg"), acc = cssVar("--accent"), onAcc = cssVar("--on-accent"), muted = cssVar("--muted");
+  const narrow = w < 560;
+  const cube = narrow ? {x: 0, y: 0, w: w, h: h * 0.56} : {x: 0, y: 0, w: w * 0.54, h: h};
+  const gz = narrow ? {x: 0, y: h * 0.56, w: w, h: h * 0.44} : {x: w * 0.54, y: 0, w: w * 0.46, h: h};
+  const step = Math.floor(t / DWELL), cur = ORDER[step % 8], prev = ORDER[(step + 7) % 8], k = ease((t / DWELL - step) / 0.35);
+
+  // ---- cube
+  const yaw = t * 0.32, pitch = 0.5 + 0.1 * Math.sin(t * 0.45);
+  const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+  const S = Math.min(cube.w, cube.h) * 0.25, cx0 = cube.x + cube.w / 2, cy0 = cube.y + cube.h / 2;
+  const P = V.map(([x, y, z]) => {
+    const x1 = x * cy + z * sy, z1 = -x * sy + z * cy, y1 = y * cp - z1 * sp, z2 = y * sp + z1 * cp, f = 4.2 / (4.2 - z2);
+    return {x: cx0 + x1 * S * f, y: cy0 - y1 * S * f, z: z2, f};
+  });
+  ctx.font = "700 " + Math.round(S * 0.62) + "px Georgia, serif"; ctx.textBaseline = "top"; ctx.textAlign = "left";
+  ctx.lineWidth = 1.5; ctx.strokeStyle = acc; ctx.strokeText("2³", cube.x + 14, cube.y + 10);
+  ctx.lineCap = "round";
+  for(const [a, b] of E){
+    const z = (P[a].z + P[b].z) / 2;
+    ctx.strokeStyle = ink; ctx.lineWidth = 2.2; ctx.globalAlpha = z < -0.25 ? 0.45 : 1;
+    ctx.setLineDash(z < -0.25 ? [7, 7] : []);
+    ctx.beginPath(); ctx.moveTo(P[a].x, P[a].y); ctx.lineTo(P[b].x, P[b].y); ctx.stroke();
+  }
+  ctx.setLineDash([]); ctx.globalAlpha = 1;
+  const idx = [0, 1, 2, 3, 4, 5, 6, 7].sort((a, b) => P[a].z - P[b].z);
+  for(const i of idx){
+    const p = P[i], r = Math.max(11, S * 0.2) * p.f, wn = WIN[i];
+    if(i === cur){ ctx.strokeStyle = ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x, p.y, r + 7 + 2.5 * Math.sin(t * 4), 0, 7); ctx.stroke(); }
+    ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7);
+    if(wn === "A"){ ctx.fillStyle = acc; ctx.fill(); ctx.strokeStyle = ink; ctx.lineWidth = 2.2; ctx.stroke(); }
+    else if(wn === "B"){ ctx.fillStyle = bg; ctx.fill(); ctx.strokeStyle = acc; ctx.lineWidth = 4; ctx.stroke(); }
+    else { ctx.fillStyle = bg; ctx.fill(); ctx.save(); ctx.clip(); hatch(ctx, p.x - r, p.y - r, p.x + r, p.y + r, acc); ctx.restore();
+           ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.strokeStyle = ink; ctx.lineWidth = 2.2; ctx.stroke(); }
+    ctx.font = "700 " + Math.round(r * 0.9) + "px 'Space Mono', monospace"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    if(wn === "C"){ ctx.lineWidth = 4; ctx.strokeStyle = bg; ctx.strokeText(wn, p.x, p.y + 1); }
+    ctx.fillStyle = wn === "A" ? onAcc : ink; ctx.fillText(wn, p.x, p.y + 1);
+  }
+
+  // ---- gaussians for the highlighted run
+  const pa = params(prev), pb = params(cur);
+  const padL = narrow ? 24 : 8, padR = 24, top = gz.y + (narrow ? 8 : h * 0.2), base = gz.y + gz.h - (narrow ? 44 : h * 0.24);
+  const X0 = gz.x + padL, X1 = gz.x + gz.w - padR, lo = 0.78, hi = 0.92;
+  const sx = v => X0 + (v - lo) / (hi - lo) * (X1 - X0), H = base - top;
+  ctx.strokeStyle = ink; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(X0, base); ctx.lineTo(X1, base); ctx.stroke();
+  ctx.font = "12px 'Space Mono', monospace"; ctx.fillStyle = muted; ctx.textBaseline = "top";
+  for(const v of [0.80, 0.85, 0.90]){ ctx.beginPath(); ctx.moveTo(sx(v), base); ctx.lineTo(sx(v), base + 5); ctx.stroke(); ctx.textAlign = "center"; ctx.fillText(v.toFixed(2), sx(v), base + 9); }
+  ctx.textAlign = "right"; ctx.fillText("F1 score", X1, base + 26);
+  for(const m of ["C", "B", "A"]){
+    const mean = pa[m][0] + (pb[m][0] - pa[m][0]) * k, sd = pa[m][1] + (pb[m][1] - pa[m][1]) * k, peak = H * Math.min(1, 0.0105 / sd);
+    const path = new Path2D(); path.moveTo(X0, base);
+    for(let px = X0; px <= X1; px += 2){ const v = lo + (px - X0) / (X1 - X0) * (hi - lo); path.lineTo(px, base - peak * Math.exp(-0.5 * ((v - mean) / sd) ** 2)); }
+    path.lineTo(X1, base);
+    if(m === "A"){ ctx.globalAlpha = 0.28; ctx.fillStyle = acc; ctx.fill(path); ctx.globalAlpha = 1; }
+    if(m === "C"){ ctx.save(); ctx.clip(path); ctx.globalAlpha = 0.55; hatch(ctx, X0, top - 4, X1, base, acc); ctx.restore(); ctx.globalAlpha = 1; }
+    ctx.strokeStyle = m === "B" ? acc : ink; ctx.lineWidth = m === "B" ? 3.5 : 2; ctx.stroke(path);
+    ctx.font = "700 13px 'Space Mono', monospace"; ctx.textAlign = "center"; ctx.textBaseline = "bottom"; ctx.fillStyle = ink;
+    ctx.fillText(m, sx(mean), base - peak - 5);
+  }
+  if(shown !== cur){
+    shown = cur;
+    readout.textContent = "Run " + (step % 8 + 1) + " of 8 · " + SEEDS[cur & 1] + ", " + SPLIT[(cur >> 1) & 1] + ", " + BUDGET[(cur >> 2) & 1] + " · winner: Method " + WIN[cur];
+  }
+}
+runner(draw, 0.6);
+
+</script>
+</body>
+</html>
