@@ -1,59 +1,287 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Marco Napoleone</title>
-  <meta name="description" content="Personal page of Marco Napoleone, PhD student in Data Engineering, Knowledge Graphs, Data Integration and NLP at Roma Tre University.">
-  <link rel="stylesheet" href="assets/style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marco Napoleone</title>
+<meta name="description" content="Personal page of Marco Napoleone, PhD student in Data Engineering, Knowledge Graphs, Data Integration and NLP at Roma Tre University.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Mono:wght@400;700&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{background:#0b0b0d;color:#ecebe6;font:16px/1.55 Inter,Arial,sans-serif}
+#world{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.panel{background:#0b0b0d;border:1px solid #3a3a40}
+.card{position:fixed;left:0;right:0;bottom:0;background:#fff;color:#111;padding:22px 28px 24px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 48px;align-items:end}
+h1{font-size:26px;font-weight:600;letter-spacing:-.01em}
+.card p{margin-top:6px;color:#444;max-width:60ch}
+.card ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:flex-end}
+.card li a{color:inherit;text-decoration:none;border-bottom:1px solid #111;white-space:nowrap}
+.card li a:hover{color:#c2185b;border-color:#c2185b}
+.card li span{display:none}
+.card h1,.card p{grid-column:1}.card ul{grid-column:2;grid-row:1/3;align-self:end}
+.panel{position:fixed;right:28px;top:28px;width:min(330px,calc(100% - 32px));font:12px/1.5 "Space Mono",monospace;max-height:calc(100vh - 220px);overflow:auto}
+.panel summary{padding:10px 14px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px}
+.panel summary::-webkit-details-marker{display:none}
+#status{color:#6fdc2c}
+.in{padding:4px 14px 14px;border-top:1px solid #3a3a40}
+.row{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.row label{flex:1;min-width:120px}
+.row output{width:22px;text-align:right}
+input[type=range]{flex:1.2;min-width:90px;accent-color:#ecebe6}
+button{font:inherit;color:inherit;background:none;border:1px solid #5a5a60;padding:5px 9px;cursor:pointer}
+button:hover{border-color:#ecebe6}
+button[aria-pressed=true]{background:#ecebe6;color:#0b0b0d}
+.ic{width:22px;height:22px;image-rendering:pixelated;display:block}
+#brush button{padding:3px}
+#mx{border-collapse:collapse;margin-top:6px}
+#mx td{padding:2px}
+#mx button{width:22px;height:22px;padding:0;display:block}
+#mx button[aria-pressed=true]{background:#ecebe6}
+.hint{color:#8a8983;margin-top:10px}
+@media(max-width:700px){.card{grid-template-columns:1fr;padding:18px 16px 20px}.card ul{justify-content:flex-start;grid-column:1;grid-row:auto}.panel{right:16px;top:16px;max-height:calc(100vh - 330px)}}
+</style>
 </head>
 <body>
-  <header class="site-header">
-    <div class="wrap">
-      <a class="brand" href="index.html">Marco Napoleone</a>
-      <nav>
-        <a href="index.html" aria-current="page">Home</a>
-        <a href="photos.html">Photographs</a>
-        <a href="thesis/">Theses</a>
-        <button id="theme-toggle" type="button" aria-label="Toggle theme">Theme</button>
-      </nav>
+<canvas id="world" aria-label="A grid of pixel creatures that eat their neighbours according to the rules in the panel"></canvas>
+
+<main class="card">
+  <h1>Marco Napoleone</h1>
+  <p>PhD student at Roma Tre University, in Rome. I work on data engineering, knowledge graphs, data integration and natural language processing.</p>
+  <ul>
+    <li><a href="photos.html"><b>Photographs</b><span>→</span></a></li>
+    <li><a href="thesis/"><b>Thesis proposals</b><span>→</span></a></li>
+    <li><a href="/analisi1-tutorato/"><b>Analisi 1 exercises</b><span>→</span></a></li>
+    <li><a href="https://github.com/MarcoNapoleone"><b>GitHub</b><span>@MarcoNapoleone</span></a></li>
+    <li><a href="https://orcid.org/0009-0008-8312-0257"><b>ORCID</b><span>0009-0008-8312-0257</span></a></li>
+  </ul>
+</main>
+
+<details class="panel" id="panel">
+  <summary><span id="status" aria-live="polite">epoch 0</span><span>rules ▾</span></summary>
+  <div class="in">
+    <div class="row">
+      <button id="play"></button><button id="step">step</button><button id="end">run to the end</button>
     </div>
-  </header>
-
-  <main class="wrap narrow">
-    <h1 class="name">Marco Napoleone</h1>
-    <p class="byline">PhD student &middot; Department of Engineering, Roma Tre University</p>
-
-    <div class="abstract">
-      <strong>Abstract.</strong>
-      I work on Data Engineering, Knowledge Graphs, Data Integration and Natural Language Processing.
-      This page collects the things I make and keep: for now, a collection of photographs
-      with their acquisition metadata, and my proposals for master’s theses.
+    <div class="row">
+      <button id="seed">new world</button><button id="rand">random rules</button><button id="cyc">reset rules</button>
     </div>
+    <div class="row"><label for="speed">epochs per second</label><input type="range" id="speed" min="0.5" max="6" step="0.5" value="1.5"><output id="o-speed"></output></div>
+    <div class="row"><label for="K">species</label><input type="range" id="K" min="2" max="6"><output id="o-K"></output></div>
+    <div class="row"><label for="eatT">predators needed to eat</label><input type="range" id="eatT" min="1" max="5"><output id="o-eatT"></output></div>
+    <div class="row"><label for="spread">born next to exactly this many of a kind (0 = never)</label><input type="range" id="spread" min="0" max="5"><output id="o-spread"></output></div>
+    <div class="row"><label for="lonely">dies with fewer kin than</label><input type="range" id="lonely" min="0" max="4"><output id="o-lonely"></output></div>
+    <div class="row"><label for="crowd">dies with more kin than</label><input type="range" id="crowd" min="1" max="8"><output id="o-crowd"></output></div>
+    <div class="row"><span style="flex:1">neighbourhood</span><button id="nb"></button></div>
+    <p class="hint">Who eats whom: row eats column.</p>
+    <table id="mx"></table>
+    <p class="hint">Brush: pick one, then draw on the background.</p>
+    <div class="row" id="brush"></div>
+  </div>
+</details>
 
-    <h2><span class="num">1.</span>Research interests</h2>
-    <ul class="plain">
-      <li>Data Engineering</li>
-      <li>Knowledge Graphs</li>
-      <li>Data Integration</li>
-      <li>Natural Language Processing</li>
-    </ul>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const COL=["#6fdc2c","#e8246f","#a21fe0","#2a8cff","#ff5a1f","#ffe14a"];
+const CELL=20,LOW=10;                       // css px per cell; sprite px per cell
+const DEF={K:4,eatT:1,spread:3,lonely:2,crowd:3,moore:true};
+const R={...DEF,eats:[]};
+let speed=1.5,running=!matchMedia("(prefers-reduced-motion: reduce)").matches,brush=1;
+let cols=0,rows=0,g,nx,epoch=0,seen=new Map(),found=null,fadeAt=0,dirty=true;
+const low=document.createElement("canvas"),lctx=low.getContext("2d");
+let L0,L1,img,px32,dirtyCells=[];
+const cv=$("#world"),ctx=cv.getContext("2d");
 
-    <h2><span class="num">2.</span>Contents</h2>
-    <ul class="plain">
-      <li><a href="photos.html">Photographs</a> &mdash; a gallery, with EXIF and film metadata for each figure.</li>
-      <li><a href="thesis/">Thesis proposals</a> &mdash; three topics for master&rsquo;s students.</li>
-      <li><a href="/analisi1-tutorato/">Analisi 1 exercises</a> &mdash; tutoring material and worked exercises (in Italian).</li>
-    </ul>
+/* --- pixel glyphs: drawn small, thresholded, then scaled without smoothing --- */
+function shape(c,k){
+  const circ=(x,y,r)=>{c.beginPath();c.arc(x,y,r,0,7);c.fill()};
+  const line=(a,w,l)=>{c.save();c.rotate(a);c.fillRect(-l,-w/2,2*l,w);c.restore()};
+  if(k===0){for(const[x,y]of[[.42,0],[-.42,0],[0,.42],[0,-.42]])circ(x,y,.44);c.globalCompositeOperation="destination-out";circ(0,0,.17)}
+  if(k===1){for(let i=0;i<4;i++)line(i*Math.PI/4,.26,.92)}
+  if(k===2){line(Math.PI/4,.44,1);line(-Math.PI/4,.44,1)}
+  if(k===3){for(let i=0;i<6;i++)circ(Math.cos(i*1.047)*.62,Math.sin(i*1.047)*.62,.27)}
+  if(k===4){c.beginPath();[[0,-1],[.24,-.24],[1,0],[.24,.24],[0,1],[-.24,.24],[-1,0],[-.24,-.24]].forEach(p=>c.lineTo(...p));c.fill()}
+  if(k===5){circ(0,0,.86);c.globalCompositeOperation="destination-out";circ(0,0,.42)}
+}
+function sprite(k,m){
+  const n=LOW*m,o=document.createElement("canvas");o.width=o.height=n;const c=o.getContext("2d");
+  c.translate(n/2,n/2);c.scale(n/2*.9,n/2*.9);c.fillStyle=COL[k];shape(c,k);
+  const d=c.getImageData(0,0,n,n),h=parseInt(COL[k].slice(1),16);
+  for(let i=0;i<d.data.length;i+=4){const on=d.data[i+3]>110;d.data[i]=h>>16;d.data[i+1]=h>>8&255;d.data[i+2]=h&255;d.data[i+3]=on?255:0}
+  c.putImageData(d,0,0);return o;
+}
+const SPR=COL.map((_,k)=>[1,2,4].map(m=>sprite(k,m)));
+const ICON=COL.map((_,k)=>SPR[k][1].toDataURL());
+// Signed distance to each glyph's outline, in sprite pixels: blending two of these fields morphs one shape into the other.
+function sdf(o){
+  const n=o.width,d=o.getContext("2d").getImageData(0,0,n,n).data,f=new Float32Array(n*n),M=4;
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+    const on=d[(y*n+x)*4+3]>0;let best=M+1;
+    for(let b=-M;b<=M;b++)for(let a=-M;a<=M;a++){const X=x+a,Y=y+b,v=X>=0&&Y>=0&&X<n&&Y<n&&d[(Y*n+X)*4+3]>0;if(v!==on){const q=Math.hypot(a,b);if(q<best)best=q}}
+    f[y*n+x]=on?best-.5:.5-best;
+  }
+  return f;
+}
+const SDF=SPR.map(s=>s.map(sdf));
+const EMPTY=new Float32Array(LOW*LOW).map((_,i)=>-(.6+.5*Math.hypot(i%LOW-LOW/2+.5,(i/LOW|0)-LOW/2+.5)));  // an empty cell: shapes shrink into its centre
+const RGB=COL.map(c=>{const h=parseInt(c.slice(1),16);return[h>>16,h>>8&255,h&255]}),BGPX=0xff0d0b0b;
 
-    <h2><span class="num">3.</span>Links</h2>
-    <ul class="plain">
-      <li><a href="https://github.com/MarcoNapoleone">GitHub</a> <span class="meta muted">@MarcoNapoleone</span></li>
-      <li><a href="https://orcid.org/0009-0008-8312-0257">ORCID</a> <span class="meta muted">0009-0008-8312-0257</span></li>
-    </ul>
-  </main>
+/* --- the world --- */
+function seed(){
+  const first=!g;g=new Uint8Array(cols*rows);nx=new Uint8Array(cols*rows);
+  const rnd=n=>Math.floor(Math.random()*n);                 // a mostly empty world: a few random colonies
+  for(let n=Math.max(4,Math.round(cols*rows/170));n--;){
+    const s=1+rnd(R.K),cx=rnd(cols),cy=rnd(rows),r=2+Math.random()*2;
+    for(let b=-4;b<=4;b++)for(let a=-4;a<=4;a++)if(a*a+b*b<=r*r&&Math.random()<.6)g[((cy+b+rows)%rows)*cols+(cx+a+cols)%cols]=s;
+  }
+  restart();if(!first)fade();
+}
+function restart(){epoch=0;seen.clear();found=null;dirty=true;say()}
+function resize(){
+  const w=innerWidth,h=innerHeight,p=Math.min(2,devicePixelRatio||1);
+  cv.width=w*p;cv.height=h*p;ctx.imageSmoothingEnabled=false;
+  const c=Math.ceil(w/CELL/4)*4,r=Math.ceil(h/CELL/4)*4;
+  if(c!==cols||r!==rows){
+    cols=c;rows=r;low.width=c*LOW;low.height=r*LOW;img=lctx.createImageData(low.width,low.height);px32=new Uint32Array(img.data.buffer);
+    L0=new Uint16Array(c*r);L1=new Uint16Array(c*r);dirtyCells=[];g=null;seed();
+  }
+  snap();
+}
+const cnt=new Uint8Array(7);
+function step(){
+  const K=R.K;let alive=0;
+  for(let y=0;y<rows;y++){
+    const yu=(y?y-1:rows-1)*cols,yd=(y===rows-1?0:y+1)*cols,y0=y*cols;
+    for(let x=0;x<cols;x++){
+      const xl=x?x-1:cols-1,xr=x===cols-1?0:x+1,s=g[y0+x];
+      cnt.fill(0);cnt[g[yu+x]]++;cnt[g[yd+x]]++;cnt[g[y0+xl]]++;cnt[g[y0+xr]]++;
+      if(R.moore){cnt[g[yu+xl]]++;cnt[g[yu+xr]]++;cnt[g[yd+xl]]++;cnt[g[yd+xr]]++}
+      let out=s,best=0;
+      if(s===0){if(R.spread)for(let k=1;k<=K;k++)if(cnt[k]===R.spread&&!best){best=1;out=k}}
+      else{
+        for(let k=1;k<=K;k++)if(R.eats[k-1][s-1]&&cnt[k]>=R.eatT&&cnt[k]>best){best=cnt[k];out=k}
+        if(!best&&(cnt[s]<R.lonely||cnt[s]>R.crowd))out=0;
+      }
+      nx[y0+x]=out;if(out)alive++;
+    }
+  }
+  [g,nx]=[nx,g];epoch++;
+  if(!found){
+    let a=2166136261,b=5381;for(let i=0;i<g.length;i++){a=Math.imul(a^g[i],16777619);b=Math.imul(b,33)+g[i]|0}
+    const key=(a>>>0)*2097152+(b>>>11),e=seen.get(key);
+    if(!alive)found={kind:"extinct",at:epoch};
+    else if(e!==undefined)found=epoch-e===1?{kind:"halt",at:e}:{kind:"loop",p:epoch-e,at:e};
+    else{if(seen.size>60000)seen.clear();seen.set(key,epoch)}
+  }
+}
+const done=()=>found&&found.kind!=="loop";
+function say(){
+  $("#status").textContent=!found?"epoch "+epoch:found.kind==="extinct"?"extinct at epoch "+found.at:found.kind==="halt"?"halted at epoch "+found.at:"loop · period "+found.p+" · since epoch "+found.at;
+  $("#play").textContent=running?"pause":"play";
+}
 
-  <footer><div class="wrap">&copy; Marco Napoleone. Photographs and text are mine unless stated otherwise.</div></footer>
-  <script src="assets/theme.js"></script>
+/* --- drawing: equal 2×2 and 4×4 blocks merge into bigger creatures --- */
+let used;
+// Where each cell sits: species, size of the creature it belongs to (1, 2 or 4 cells wide) and its place inside it.
+function layout(L){
+  if(!used||used.length!==g.length)used=new Uint8Array(g.length);used.fill(0);L.fill(0);
+  for(const[m,si]of[[4,2],[2,1],[1,0]])for(let y=0;y<rows;y+=m)for(let x=0;x<cols;x+=m){
+    const s=g[y*cols+x];if(!s||used[y*cols+x])continue;
+    let ok=true;
+    for(let b=0;b<m&&ok;b++)for(let a=0;a<m;a++){const i=(y+b)*cols+x+a;if(g[i]!==s||used[i]){ok=false;break}}
+    if(!ok)continue;
+    for(let b=0;b<m;b++)for(let a=0;a<m;a++){const i=(y+b)*cols+x+a;used[i]=1;L[i]=s|si<<3|a<<5|b<<7}
+  }
+}
+function paintCell(i,e){
+  const a=L0[i],b=L1[i],sa=a&7,sb=b&7,W=cols*LOW,x0=(i%cols)*LOW,y0=(i/cols|0)*LOW;
+  const fa=sa?SDF[sa-1][a>>3&3]:EMPTY,na=sa?LOW<<(a>>3&3):LOW,ax=(a>>5&3)*LOW,ay=(a>>7&3)*LOW;
+  const fb=sb?SDF[sb-1][b>>3&3]:EMPTY,nb=sb?LOW<<(b>>3&3):LOW,bx=(b>>5&3)*LOW,by=(b>>7&3)*LOW;
+  const c0=RGB[(sa||sb)-1],c1=RGB[(sb||sa)-1];
+  const col=0xff000000|(c0[2]+(c1[2]-c0[2])*e)<<16|(c0[1]+(c1[1]-c0[1])*e)<<8|(c0[0]+(c1[0]-c0[0])*e);
+  for(let y=0;y<LOW;y++)for(let x=0;x<LOW;x++){
+    const u=fa[(ay+y)*na+ax+x],v=fb[(by+y)*nb+bx+x];
+    px32[(y0+y)*W+x0+x]=u+(v-u)*e>0?col:BGPX;
+  }
+}
+function blit(){lctx.putImageData(img,0,0);ctx.drawImage(low,0,0,cv.width*cols*CELL/innerWidth,cv.height*rows*CELL/innerHeight)}
+// Each epoch, every cell that changed morphs from its old shape to its new one.
+function fade(){
+  for(const i of dirtyCells)paintCell(i,1);
+  L0.set(L1);layout(L1);dirtyCells=[];
+  for(let i=0;i<L0.length;i++)if(L0[i]!==L1[i])dirtyCells.push(i);
+  fadeAt=performance.now();dirty=true;
+}
+function snap(){
+  layout(L1);L0.set(L1);dirtyCells=[];px32.fill(BGPX);
+  for(let i=0;i<L1.length;i++)if(L1[i])paintCell(i,1);
+  fadeAt=-1e9;dirty=true;
+}
+function show(now){
+  const t=Math.min(1,(now-fadeAt)/Math.min(1400,1000/speed)),e=t*t*(3-2*t);
+  for(const i of dirtyCells)paintCell(i,e);
+  blit();return t<1;
+}
+let acc=0,last=0;
+function frame(now){
+  const dt=Math.min(.1,(now-last)/1000);last=now;
+  if(running&&!done()){acc+=dt*speed;if(acc>=1){acc=0;step();fade();say()}}
+  if(dirty)dirty=show(now);
+  requestAnimationFrame(frame);
+}
+
+/* --- controls --- */
+function cyclic(){R.eats=COL.map((_,i)=>COL.map((_,j)=>j===(i+1)%R.K&&i<R.K))}
+function ui(){
+  for(const k of["K","eatT","spread","lonely","crowd"]){$("#"+k).value=R[k];$("#o-"+k).textContent=R[k]}
+  $("#o-speed").textContent=speed;$("#nb").textContent=R.moore?"8 cells":"4 cells";
+  const im=k=>`<img class="ic" src="${ICON[k]}" alt="species ${k+1}">`;
+  let t="<tr><td></td>";for(let j=0;j<R.K;j++)t+=`<td>${im(j)}</td>`;t+="</tr>";
+  for(let i=0;i<R.K;i++){t+=`<tr><td>${im(i)}</td>`;for(let j=0;j<R.K;j++)t+=`<td>${i===j?"":`<button data-i="${i}" data-j="${j}" aria-pressed="${R.eats[i][j]}" aria-label="species ${i+1} eats species ${j+1}"></button>`}</td>`;t+="</tr>"}
+  $("#mx").innerHTML=t;
+  let b=`<button data-b="0" aria-pressed="${brush===0}">empty</button>`;
+  for(let k=0;k<R.K;k++)b+=`<button data-b="${k+1}" aria-pressed="${brush===k+1}">${im(k)}</button>`;
+  $("#brush").innerHTML=b;say();
+}
+for(const k of["K","eatT","spread","lonely","crowd"])$("#"+k).oninput=e=>{
+  R[k]=+e.target.value;
+  if(k==="K"){cyclic();brush=Math.min(brush,R.K);seed()}else restart();ui()};
+$("#speed").oninput=e=>{speed=+e.target.value;ui()};
+$("#nb").onclick=()=>{R.moore=!R.moore;restart();ui()};
+$("#mx").onclick=e=>{const d=e.target.dataset;if(d.i===undefined)return;R.eats[d.i][d.j]=!R.eats[d.i][d.j];restart();ui()};
+$("#brush").onclick=e=>{const b=e.target.closest("button");if(b){brush=+b.dataset.b;ui()}};
+$("#play").onclick=()=>{running=!running;say()};
+$("#step").onclick=()=>{running=false;if(!done()){step();fade()}say()};
+$("#seed").onclick=seed;
+$("#cyc").onclick=()=>{Object.assign(R,DEF);cyclic();seed();ui()};
+$("#rand").onclick=()=>{
+  const r=n=>Math.floor(Math.random()*n);
+  Object.assign(R,{K:3+r(4),eatT:1+r(2),spread:2+r(2),lonely:1+r(2),crowd:2+r(3),moore:true});
+  R.eats=COL.map((_,i)=>COL.map((_,j)=>i!==j&&i<R.K&&j<R.K&&Math.random()<.35));
+  brush=Math.min(brush,R.K);seed();ui()};
+$("#end").onclick=()=>{
+  const t=performance.now();let n=0;
+  while(!found&&n<20000&&performance.now()-t<1500){step();n++}
+  fade();say();
+  if(!found)$("#status").textContent="epoch "+epoch+" · still no loop, press again";
+};
+let painting=false;
+function paint(e){
+  const x=Math.floor(e.clientX/CELL),y=Math.floor(e.clientY/CELL);
+  for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++){const i=((y+b+rows)%rows)*cols+(x+a+cols)%cols;g[i]=brush}
+  restart();snap();
+}
+cv.addEventListener("pointerdown",e=>{painting=true;cv.setPointerCapture(e.pointerId);paint(e)});
+cv.addEventListener("pointermove",e=>{if(painting)paint(e)});
+cv.addEventListener("pointerup",()=>painting=false);
+cv.addEventListener("pointercancel",()=>painting=false);
+addEventListener("resize",resize);
+
+cyclic();resize();ui();
+if(innerWidth>700)$("#panel").open=true;
+if(!running){for(let i=0;i<40;i++)step();snap();say()}
+requestAnimationFrame(frame);
+</script>
 </body>
 </html>
