@@ -5,22 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Marco Napoleone</title>
 <meta name="description" content="Personal page of Marco Napoleone, PhD student in Data Engineering, Knowledge Graphs, Data Integration and NLP at Roma Tre University.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{min-height:100%}
-body{background:#0b0b0d;color:#ecebe6;font:16px/1.55 Inter,Arial,sans-serif}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:#0b0b0d;color:#ecebe6;font:17px/1.55 Georgia,"Times New Roman",serif}
 #world{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 .panel{background:#0b0b0d;border:1px solid #3a3a40}
-.card{position:fixed;left:0;right:0;bottom:0;background:#fff;color:#111;padding:22px 28px 24px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 48px;align-items:end}
-h1{font-size:26px;font-weight:600;letter-spacing:-.01em}
+.card{position:relative;margin-top:100vh;margin-top:100svh;background:#fff;color:#111;padding:56px 28px 60px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 48px;align-items:end}
+h1{font-size:30px;font-weight:400;letter-spacing:-.01em}
+.card b{font-weight:400}
 .card p{margin-top:6px;color:#444;max-width:60ch}
 .card ul{list-style:none;display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:flex-end}
 .card li a{color:inherit;text-decoration:none;border-bottom:1px solid #111;white-space:nowrap}
 .card li a:hover{color:#c2185b;border-color:#c2185b}
 .card li span{display:none}
 .card h1,.card p{grid-column:1}.card ul{grid-column:2;grid-row:1/3;align-self:end}
-.panel{position:fixed;right:28px;top:28px;width:min(330px,calc(100% - 32px));font:12px/1.5 "Space Mono",monospace;max-height:calc(100vh - 220px);overflow:auto}
+.panel{position:absolute;right:28px;top:28px;width:min(330px,calc(100% - 32px));font:12px/1.5 "Space Mono",monospace;max-height:calc(100vh - 90px);overflow:auto}
+.down{position:absolute;left:50%;top:calc(100vh - 34px);top:calc(100svh - 34px);transform:translateX(-50%);font:12px "Space Mono",monospace;color:#8a8983;text-decoration:none;padding:6px 10px}
+.down:hover{color:#ecebe6}
 .panel summary{padding:10px 14px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px}
 .panel summary::-webkit-details-marker{display:none}
 #status{color:#6fdc2c}
@@ -39,19 +43,20 @@ button[aria-pressed=true]{background:#ecebe6;color:#0b0b0d}
 #mx button{width:22px;height:22px;padding:0;display:block}
 #mx button[aria-pressed=true]{background:#ecebe6}
 .hint{color:#8a8983;margin-top:10px}
-@media(max-width:700px){.card{grid-template-columns:1fr;padding:18px 16px 20px}.card ul{justify-content:flex-start;grid-column:1;grid-row:auto}.panel{right:16px;top:16px;max-height:calc(100vh - 330px)}}
+@media(max-width:700px){.card{grid-template-columns:1fr}.card ul{justify-content:flex-start;grid-column:1;grid-row:auto}.card{padding:36px 16px 40px}.panel{right:16px;top:16px}}
 </style>
 </head>
 <body>
 <canvas id="world" aria-label="A grid of pixel creatures that eat their neighbours according to the rules in the panel"></canvas>
 
-<main class="card">
+<a class="down" href="#about" aria-label="Scroll down to the bio">↓</a>
+
+<main class="card" id="about">
   <h1>Marco Napoleone</h1>
   <p>PhD student at Roma Tre University, in Rome. I work on data engineering, knowledge graphs, data integration and natural language processing.</p>
   <ul>
     <li><a href="photos.html"><b>Photographs</b><span>→</span></a></li>
     <li><a href="thesis/"><b>Thesis proposals</b><span>→</span></a></li>
-    <li><a href="/analisi1-tutorato/"><b>Analisi 1 exercises</b><span>→</span></a></li>
     <li><a href="https://github.com/MarcoNapoleone"><b>GitHub</b><span>@MarcoNapoleone</span></a></li>
     <li><a href="https://orcid.org/0009-0008-8312-0257"><b>ORCID</b><span>0009-0008-8312-0257</span></a></li>
   </ul>
@@ -85,7 +90,7 @@ button[aria-pressed=true]{background:#ecebe6;color:#0b0b0d}
 const $=s=>document.querySelector(s);
 const COL=["#6fdc2c","#e8246f","#a21fe0","#2a8cff","#ff5a1f","#ffe14a"];
 const CELL=20,LOW=10;                       // css px per cell; sprite px per cell
-const DEF={K:4,eatT:1,spread:3,lonely:2,crowd:3,moore:true};
+const DEF={K:6,eatT:1,spread:3,lonely:2,crowd:3,moore:true};
 const R={...DEF,eats:[]};
 let speed=1.5,running=!matchMedia("(prefers-reduced-motion: reduce)").matches,brush=1;
 let cols=0,rows=0,g,nx,epoch=0,seen=new Map(),found=null,fadeAt=0,dirty=true;
@@ -94,25 +99,35 @@ let L0,L1,img,px32,dirtyCells=[];
 const cv=$("#world"),ctx=cv.getContext("2d");
 
 /* --- pixel glyphs: drawn small, thresholded, then scaled without smoothing --- */
-function shape(c,k){
+function shape(c,k,v){
   const circ=(x,y,r)=>{c.beginPath();c.arc(x,y,r,0,7);c.fill()};
   const line=(a,w,l)=>{c.save();c.rotate(a);c.fillRect(-l,-w/2,2*l,w);c.restore()};
-  if(k===0){for(const[x,y]of[[.42,0],[-.42,0],[0,.42],[0,-.42]])circ(x,y,.44);c.globalCompositeOperation="destination-out";circ(0,0,.17)}
-  if(k===1){for(let i=0;i<4;i++)line(i*Math.PI/4,.26,.92)}
-  if(k===2){line(Math.PI/4,.44,1);line(-Math.PI/4,.44,1)}
-  if(k===3){for(let i=0;i<6;i++)circ(Math.cos(i*1.047)*.62,Math.sin(i*1.047)*.62,.27)}
-  if(k===4){c.beginPath();[[0,-1],[.24,-.24],[1,0],[.24,.24],[0,1],[-.24,.24],[-1,0],[-.24,-.24]].forEach(p=>c.lineTo(...p));c.fill()}
-  if(k===5){circ(0,0,.86);c.globalCompositeOperation="destination-out";circ(0,0,.42)}
+  const hole=r=>{c.globalCompositeOperation="destination-out";circ(0,0,r);c.globalCompositeOperation="source-over"};
+  const poly=q=>{c.beginPath();q.forEach(t=>c.lineTo(...t));c.fill()};
+  const spark=[[0,-1],[.24,-.24],[1,0],[.24,.24],[0,1],[-.24,.24],[-1,0],[-.24,-.24]];
+  const id=k*2+v;
+  if(id===0){for(const[x,y]of[[.42,0],[-.42,0],[0,.42],[0,-.42]])circ(x,y,.44);hole(.17)}           // flower
+  if(id===1){for(const[x,y]of[[.4,.4],[-.4,.4],[.4,-.4],[-.4,-.4]])circ(x,y,.42);line(0,.2,.5);line(1.571,.2,.5)} // clover
+  if(id===2){for(let i=0;i<4;i++)line(i*Math.PI/4,.26,.92)}                                         // asterisk
+  if(id===3){line(0,.5,.95);line(1.571,.5,.95);hole(.2)}                                            // plus with an eye
+  if(id===4){line(Math.PI/4,.44,1);line(-Math.PI/4,.44,1)}                                          // cross
+  if(id===5){poly([[0,-1],[1,0],[0,1],[-1,0]]);c.globalCompositeOperation="destination-out";poly([[0,-.45],[.45,0],[0,.45],[-.45,0]]);c.globalCompositeOperation="source-over"} // diamond
+  if(id===6){for(let i=0;i<6;i++)circ(Math.cos(i*1.047)*.62,Math.sin(i*1.047)*.62,.27)}             // ring of dots
+  if(id===7){for(let i=0;i<6;i++)circ(Math.cos(i*1.047)*.68,Math.sin(i*1.047)*.68,.24);circ(0,0,.3)} // daisy
+  if(id===8){poly(spark)}                                                                           // sparkle
+  if(id===9){poly(spark);c.rotate(Math.PI/4);c.scale(.7,.7);poly(spark)}                            // star
+  if(id===10){circ(0,0,.86);hole(.42)}                                                              // ring
+  if(id===11){circ(0,0,.5);for(let i=0;i<8;i++)circ(Math.cos(i*.785)*.82,Math.sin(i*.785)*.82,.17)} // sun
 }
-function sprite(k,m){
+function sprite(k,m,v){
   const n=LOW*m,o=document.createElement("canvas");o.width=o.height=n;const c=o.getContext("2d");
-  c.translate(n/2,n/2);c.scale(n/2*.9,n/2*.9);c.fillStyle=COL[k];shape(c,k);
+  c.translate(n/2,n/2);c.scale(n/2*.9,n/2*.9);c.fillStyle=COL[k];shape(c,k,v);
   const d=c.getImageData(0,0,n,n),h=parseInt(COL[k].slice(1),16);
   for(let i=0;i<d.data.length;i+=4){const on=d.data[i+3]>110;d.data[i]=h>>16;d.data[i+1]=h>>8&255;d.data[i+2]=h&255;d.data[i+3]=on?255:0}
   c.putImageData(d,0,0);return o;
 }
-const SPR=COL.map((_,k)=>[1,2,4].map(m=>sprite(k,m)));
-const ICON=COL.map((_,k)=>SPR[k][1].toDataURL());
+const SPR=COL.map((_,k)=>[0,1].map(v=>[1,2,4].map(m=>sprite(k,m,v))));   // [species][variant][size]
+const ICON=COL.map((_,k)=>SPR[k][0][1].toDataURL());
 // Signed distance to each glyph's outline, in sprite pixels: blending two of these fields morphs one shape into the other.
 function sdf(o){
   const n=o.width,d=o.getContext("2d").getImageData(0,0,n,n).data,f=new Float32Array(n*n),M=4;
@@ -123,7 +138,7 @@ function sdf(o){
   }
   return f;
 }
-const SDF=SPR.map(s=>s.map(sdf));
+const SDF=SPR.map(s=>s.map(v=>v.map(sdf)));
 const EMPTY=new Float32Array(LOW*LOW).map((_,i)=>-(.6+.5*Math.hypot(i%LOW-LOW/2+.5,(i/LOW|0)-LOW/2+.5)));  // an empty cell: shapes shrink into its centre
 const RGB=COL.map(c=>{const h=parseInt(c.slice(1),16);return[h>>16,h>>8&255,h&255]}),BGPX=0xff0d0b0b;
 
@@ -183,21 +198,28 @@ function say(){
 
 /* --- drawing: equal 2×2 and 4×4 blocks merge into bigger creatures --- */
 let used;
-// Where each cell sits: species, size of the creature it belongs to (1, 2 or 4 cells wide) and its place inside it.
+// Where each cell sits: species, size of the creature it belongs to (1, 2 or 4 cells wide), its place inside it,
+// and which of the two figures of its species it wears. Any square of equal cells merges into one bigger creature.
 function layout(L){
   if(!used||used.length!==g.length)used=new Uint8Array(g.length);used.fill(0);L.fill(0);
-  for(const[m,si]of[[4,2],[2,1],[1,0]])for(let y=0;y<rows;y+=m)for(let x=0;x<cols;x+=m){
+  for(const[m,si]of[[4,2],[2,1]])for(let y=0;y+m<=rows;y++)for(let x=0;x+m<=cols;x++){
     const s=g[y*cols+x];if(!s||used[y*cols+x])continue;
     let ok=true;
     for(let b=0;b<m&&ok;b++)for(let a=0;a<m;a++){const i=(y+b)*cols+x+a;if(g[i]!==s||used[i]){ok=false;break}}
     if(!ok)continue;
-    for(let b=0;b<m;b++)for(let a=0;a<m;a++){const i=(y+b)*cols+x+a;used[i]=1;L[i]=s|si<<3|a<<5|b<<7}
+    for(let b=0;b<m;b++)for(let a=0;a<m;a++){const i=(y+b)*cols+x+a;used[i]=1;L[i]=s|si<<3|a<<5|b<<7|(m===2)<<9}
+  }
+  for(let y=0;y<rows;y++)for(let x=0;x<cols;x++){
+    const i=y*cols+x,s=g[i];if(!s||used[i])continue;
+    let kin=0;
+    for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)if((a||b)&&g[((y+b+rows)%rows)*cols+(x+a+cols)%cols]===s)kin++;
+    L[i]=s|(kin>=3)<<9;                                  // crowded cells wear the second figure
   }
 }
 function paintCell(i,e){
   const a=L0[i],b=L1[i],sa=a&7,sb=b&7,W=cols*LOW,x0=(i%cols)*LOW,y0=(i/cols|0)*LOW;
-  const fa=sa?SDF[sa-1][a>>3&3]:EMPTY,na=sa?LOW<<(a>>3&3):LOW,ax=(a>>5&3)*LOW,ay=(a>>7&3)*LOW;
-  const fb=sb?SDF[sb-1][b>>3&3]:EMPTY,nb=sb?LOW<<(b>>3&3):LOW,bx=(b>>5&3)*LOW,by=(b>>7&3)*LOW;
+  const fa=sa?SDF[sa-1][a>>9&1][a>>3&3]:EMPTY,na=sa?LOW<<(a>>3&3):LOW,ax=(a>>5&3)*LOW,ay=(a>>7&3)*LOW;
+  const fb=sb?SDF[sb-1][b>>9&1][b>>3&3]:EMPTY,nb=sb?LOW<<(b>>3&3):LOW,bx=(b>>5&3)*LOW,by=(b>>7&3)*LOW;
   const c0=RGB[(sa||sb)-1],c1=RGB[(sb||sa)-1];
   const col=0xff000000|(c0[2]+(c1[2]-c0[2])*e)<<16|(c0[1]+(c1[1]-c0[1])*e)<<8|(c0[0]+(c1[0]-c0[0])*e);
   for(let y=0;y<LOW;y++)for(let x=0;x<LOW;x++){
@@ -277,6 +299,7 @@ cv.addEventListener("pointermove",e=>{if(painting)paint(e)});
 cv.addEventListener("pointerup",()=>painting=false);
 cv.addEventListener("pointercancel",()=>painting=false);
 addEventListener("resize",resize);
+$(".down").onclick=e=>{e.preventDefault();$("#about").scrollIntoView()};
 
 cyclic();resize();ui();
 if(innerWidth>700)$("#panel").open=true;
